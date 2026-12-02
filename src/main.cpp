@@ -8,8 +8,6 @@ int myFunction(int, int);
 
 void setup() {
   // put your setup code here, to run once:
-  Kabel_ini();
-  test(5);
   
 }
 
@@ -21,3 +19,9 @@ void loop() {
 int myFunction(int x, int y) {
   return x + y;
 }
+/*void setup() {
+  // put your setup code here, to run once:
+  Kabel_ini();
+  test(5);
+  
+}*/
