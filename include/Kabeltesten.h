@@ -321,5 +321,6 @@ void test(int i)
    muxADC_L1.enable();
    muxADC_L2.disable();
    muxADC_L1.setChannel(i);
+
 }
 
