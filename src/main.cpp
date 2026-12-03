@@ -2,6 +2,7 @@
 #include "Kabeltesten.h"
 
 #include<string>
+#include <SD.h>
 #include "abspeichern.h"
 #include <vector>
 
@@ -23,7 +24,7 @@ void setup() {
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
+  // put your main code here, to run repeatedly:z
 }
 
 // put function definitions here:
