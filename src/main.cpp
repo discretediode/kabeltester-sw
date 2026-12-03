@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include "Kabeltesten.h"
+
 #include<string>
 #include "abspeichern.h"
 #include <vector>
@@ -8,6 +10,7 @@ int myFunction(int, int);
 
 void setup() {
   // put your setup code here, to run once:
+  
   int result = myFunction(3, 3);
   int anzahl;
   int modus;
@@ -27,3 +30,9 @@ void loop() {
 int myFunction(int x, int y) {
   return x + y;
 }
+/*void setup() {
+  // put your setup code here, to run once:
+  Kabel_ini();
+  test(5);
+  
+}*/
