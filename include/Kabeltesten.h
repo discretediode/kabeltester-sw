@@ -90,7 +90,7 @@
 
 // Bekannter Widerstand und Versorgungsspannung für Spannungsteiler definieren
 #define R_KNOWN 10000.0  // 10k Ohm
-#define V_SUPPLY 5.0     // Versorgungsspannung in Volt
+#define V_SUPPLY 3.3     // Versorgungsspannung in Volt
 
 
 // put function declarations here:
@@ -102,6 +102,7 @@ float Spannungsteiler(float U_mess);
 const char* Klassifizierung(float R_Kabel, uint8_t PinAnzahl);
 void matrix_scanner(uint8_t PinAnzahl, uint8_t choice);
 void test(int i);
+void testadc();
 
 
 //MUX Pins definieren
@@ -156,9 +157,10 @@ void Kabel_End2End(uint8_t PinAnzahl){
       muxPWR_L2.setChannel(j-16);
       } 
       //ADC messen Rechnen Klassifizieren 
-      float voltE2E  = adc.readVolt(CH_A0); //wo wird der Kanal definiert???
+      delay(2);
       float U_mess  = adc.readVolt(CH_A0);
       //......
+      
 
     }
   }
@@ -187,11 +189,12 @@ void Kabel_SteckerL(uint8_t PinAnzahl){
       muxPWR_R1.disable();
       muxPWR_R2.enable();
       muxPWR_R2.setChannel(j-16);
+      }
       //ADC messen Rechnen Klassifizieren 
-      float voltSTL  = adc.readVolt(CH_A0);
+      delay(2);
       float U_mess  = adc.readVolt(CH_A0);
       //......
-      } 
+       
     }
   }
 }
@@ -218,11 +221,13 @@ void Kabel_SteckerR(uint8_t PinAnzahl){
       muxPWR_R1.disable();
       muxPWR_R2.enable();
       muxPWR_R2.setChannel(j-16);
-      //ADC messen Rechnen Klassifizieren 
-      float voltStR  = adc.readVolt(CH_A1);
-      float U_mess  = adc.readVolt(CH_A1);
-      //......
+      
       } 
+      //ADC messen Rechnen Klassifizieren 
+      delay(2);
+      float U_mess  = adc.readVolt(CH_A0);
+      //......
+      
     }
   }
 }
@@ -316,7 +321,7 @@ void matrix_scanner(uint8_t PinAnzahl, uint8_t choice)
 
 
 
-void test(int i)
+void testmux(int i)
 {
    muxADC_L1.enable();
    muxADC_L2.disable();
@@ -324,3 +329,24 @@ void test(int i)
 
 }
 
+
+//void testadc(){
+  
+//  float U_mess  = adc.readVolt(CH_A3);
+//  Serial.println(U_mess,16);
+//  delay(1000);
+
+//}
+
+
+// In testadc() (Kabeltesten.h) — OHNE adc.begin() darin:
+void testadc() {
+    for (uint8_t ch = 0; ch < 4; ch++) {
+        int16_t raw = adc.readRaw((ADCChannel)ch);
+        float volt  = adc.rawToVolt(raw);
+        int8_t err  = adc.getError();
+        Serial.printf("A%d: %6d Raw | %.3f V | Err=%d\n", ch, raw, volt, err);
+    }
+    Serial.println("---");
+    delay(1000);
+}

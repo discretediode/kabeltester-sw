@@ -59,7 +59,7 @@ int16_t ADC::readRaw(ADCChannel channel) {
     // Auf Messergebnis warten mit Timeout (18 ms bei 128 SPS) und yield() für den ESP32
     uint32_t start = millis();
     while ((_readRegister(REG_CONFIG) & OS_NOT_BUSY) == 0) {
-        if ((millis() - start) > 18) {
+        if ((millis() - start) > 30) {
             _error = ADC_ERROR_TIMEOUT;
             return 0;
         }
