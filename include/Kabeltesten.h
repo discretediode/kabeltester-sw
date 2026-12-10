@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include "MUX.h"
 #include "ADC.h"
+#include <vector>
+#include "abspeichern.h"
 
 //MUX enable Pins
 #define ADC_L1_E 32
@@ -30,64 +32,6 @@
 #define I2C_SDA 21
 
 
-
-/*
-//MUX ADC L
-#define ADC_L1_E 26
-#define ADC_L_S1 27
-#define ADC_L_S2 14
-#define ADC_L_S3 12
-#define ADC_L_E  32
-
-// MUX ADC R
-#define ADC_R_S0 26
-#define ADC_R_S1 27
-#define ADC_R_S2 14
-#define ADC_R_S3 12
-#define ADC_R_E  25
-
-// MUX PWR L
-#define PWR_L_S0 04 // vielleich 4, wegen Oktalzahl, besser 4 in dezimal schreiben
-#define PWR_L_S1 00
-#define PWR_L_S2 02
-#define PWR_L_S3 15
-#define PWR_L_E  17
-// MUX PWR R
-#define PWR_R_S0 04
-#define PWR_R_S1 00
-#define PWR_R_S2 02
-#define PWR_R_S3 15
-#define PWR_R_E  16 
-
-// MUX PWR2 L 
-#define PWR2_L_S0 04 
-#define PWR2_L_S1 00
-#define PWR2_L_S2 02 
-#define PWR2_L_S3 15
-#define PWR2_L_E  255  // enable pins anpassen
-// MUX PWR2 R
-#define PWR2_R_S0 04
-#define PWR2_R_S1 00
-#define PWR2_R_S2 02
-#define PWR2_R_S3 15
-#define PWR2_R_E  255  // enable pins anpassen
-
-//MUX ADC2 L
-#define ADC2_L_S0 26
-#define ADC2_L_S1 27
-#define ADC2_L_S2 14
-#define ADC2_L_S3 12
-#define ADC2_L_E  255  // enable pins anpassen
-// MUX ADC2 R
-#define ADC2_R_S0 26 
-#define ADC2_R_S1 27
-#define ADC2_R_S2 14
-#define ADC2_R_S3 12
-#define ADC2_R_E  255  // enable pins anpassen
-*/
-
-
-
 // Bekannter Widerstand und Versorgungsspannung für Spannungsteiler definieren
 #define R_KNOWN 10000.0  // 10k Ohm
 #define V_SUPPLY 3.3     // Versorgungsspannung in Volt
@@ -95,14 +39,15 @@
 
 // put function declarations here:
 void Kabel_ini();
-void Kabel_End2End(uint8_t PinAnzahl);
-void Kabel_SteckerL(uint8_t PinAnzahl);
-void Kabel_SteckerR(uint8_t PinAnzahl);
+std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl);
+std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl);
+std::vector<std::vector<int>> Kabel_SteckerR(uint8_t PinAnzahl);
 float Spannungsteiler(float U_mess);
 const char* Klassifizierung(float R_Kabel, uint8_t PinAnzahl);
 void matrix_scanner(uint8_t PinAnzahl, uint8_t choice);
-void test(int i);
-void testadc();
+
+// //test
+// void testadc();
 
 
 //MUX Pins definieren
@@ -132,9 +77,12 @@ void Kabel_ini(){
   adc.begin(I2C_SDA, I2C_SCL, ADC_RDY);
 }
 
+//
+std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl){
 
-void Kabel_End2End(uint8_t PinAnzahl){
-  for(uint8_t i=0; i<PinAnzahl ; i++) {   //32 mit Variable erstezen eingeabe der pins 
+  std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
+
+  for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<16) {
       muxADC_L1.enable();
       muxADC_L2.disable();
@@ -145,7 +93,7 @@ void Kabel_End2End(uint8_t PinAnzahl){
       muxADC_L2.enable();
       muxADC_L2.setChannel(i-16);
     } 
-    for(uint8_t j=0; j<PinAnzahl ; j++) {   //32 mit Variable erstezen eingeabe der pins 
+    for(uint8_t j=0; j<PinAnzahl ; j++) {    
       if(j<16) {
       muxPWR_L1.enable();
       muxPWR_L2.disable();
@@ -157,9 +105,9 @@ void Kabel_End2End(uint8_t PinAnzahl){
       muxPWR_L2.setChannel(j-16);
       } 
       //ADC messen Rechnen Klassifizieren 
-      delay(2);
+      delay(1);
       float U_mess  = adc.readVolt(CH_A0);
-      //......
+      in_out[i][j] = Spannungsteiler(U_mess);
       
 
     }
@@ -167,8 +115,11 @@ void Kabel_End2End(uint8_t PinAnzahl){
 
 
 }
-void Kabel_SteckerL(uint8_t PinAnzahl){
-  for(uint8_t i=0; i<PinAnzahl ; i++) {   //32 mit Variable erstezen eingeabe der pins 
+std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl){
+
+  std::vector<std::vector<int>> in_in(16, std::vector<int>(16));
+
+  for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<16) {
       muxADC_L1.enable();
       muxADC_L2.disable();
@@ -179,7 +130,7 @@ void Kabel_SteckerL(uint8_t PinAnzahl){
       muxADC_L2.enable();
       muxADC_L2.setChannel(i-16);
     } 
-    for(uint8_t j=i; j<PinAnzahl ; j++) {   //32 mit Variable erstezen eingeabe der pins 
+    for(uint8_t j=i; j<PinAnzahl ; j++) {    
       if(j<16) {
       muxPWR_R1.enable();
       muxPWR_R2.disable();
@@ -191,16 +142,19 @@ void Kabel_SteckerL(uint8_t PinAnzahl){
       muxPWR_R2.setChannel(j-16);
       }
       //ADC messen Rechnen Klassifizieren 
-      delay(2);
+      delay(1);
       float U_mess  = adc.readVolt(CH_A0);
-      //......
+      in_in[i][j-i] = Spannungsteiler(U_mess);
        
     }
   }
 }
 
-void Kabel_SteckerR(uint8_t PinAnzahl){
-  for(uint8_t i=0; i<PinAnzahl ; i++) {   //32 mit Variable erstezen eingeabe der pins 
+std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl){
+  
+  std::vector<std::vector<int>> out_out(16, std::vector<int>(16));
+
+  for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<16) {
       muxADC_R1.enable();
       muxADC_R2.disable();
@@ -211,7 +165,7 @@ void Kabel_SteckerR(uint8_t PinAnzahl){
       muxADC_R2.enable();
       muxADC_R2.setChannel(i-16);
     } 
-    for(uint8_t j=i; j<PinAnzahl ; j++) {   //32 mit Variable erstezen eingeabe der pins 
+    for(uint8_t j=i; j<PinAnzahl ; j++) {    
       if(j<16) {
       muxPWR_R1.enable();
       muxPWR_R2.disable();
@@ -224,12 +178,12 @@ void Kabel_SteckerR(uint8_t PinAnzahl){
       
       } 
       //ADC messen Rechnen Klassifizieren 
-      delay(2);
+      delay(1);
       float U_mess  = adc.readVolt(CH_A0);
-      //......
-      
+      out_out[i][j-i] = Spannungsteiler(U_mess);      
     }
   }
+  return out_out;
 }
 
 float Spannungsteiler(float U_mess) 
@@ -286,67 +240,18 @@ void matrix_scanner(uint8_t PinAnzahl, uint8_t choice)
 }
 
 
-  /*for (uint8_t tx_pin = 0; tx_pin < PinAnzahl; tx_pin++) 
-  {
-    // Funktion für Versorgung des tx_pin implementieren
-    if(tx_pin<16)
-    {
-      muxADC2_L.enable();
-      muxADC2_R.disable();
-      muxADC2_L.setChannel(tx_pin);
-    }
-    else
-    {
-      muxADC2_L.disable();
-      muxADC2_R.enable();
-      muxADC2_R.setChannel(tx_pin-16);
-    }
-    for (uint8_t rx_pin = 0; rx_pin < PinAnzahl; rx_pin++) 
-    {
-      // Funktion für Messung des rx_pin implementieren
-      if(rx_pin<16)
-      {
-        muxPWR_L.enable();
-        muxPWR_R.disable();
-        muxPWR_L.setChannel(rx_pin);
-      }
-      else
-      {
-        muxPWR_L.disable();
-        muxPWR_R.enable();
-        muxPWR_R.setChannel(rx_pin-16);
-      }
-    }
-  }*/
 
 
 
-void testmux(int i)
-{
-   muxADC_L1.enable();
-   muxADC_L2.disable();
-   muxADC_L1.setChannel(i);
 
-}
-
-
-//void testadc(){
-  
-//  float U_mess  = adc.readVolt(CH_A3);
-//  Serial.println(U_mess,16);
-//  delay(1000);
-
-//}
-
-
-// In testadc() (Kabeltesten.h) — OHNE adc.begin() darin:
-void testadc() {
-    for (uint8_t ch = 0; ch < 4; ch++) {
-        int16_t raw = adc.readRaw((ADCChannel)ch);
-        float volt  = adc.rawToVolt(raw);
-        int8_t err  = adc.getError();
-        Serial.printf("A%d: %6d Raw | %.3f V | Err=%d\n", ch, raw, volt, err);
-    }
-    Serial.println("---");
-    delay(1000);
-}
+// // In testadc() (Kabeltesten.h) — OHNE adc.begin() darin:
+// void testadc() {
+//     for (uint8_t ch = 0; ch < 4; ch++) {
+//         int16_t raw = adc.readRaw((ADCChannel)ch);
+//         float volt  = adc.rawToVolt(raw);
+//         int8_t err  = adc.getError();
+//         Serial.printf("A%d: %6d Raw | %.3f V | Err=%d\n", ch, raw, volt, err);
+//     }
+//     Serial.println("---");
+//     delay(1000);
+// }

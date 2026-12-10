@@ -7,7 +7,7 @@
 
 const int chipSelect = 5;
 
-void parameterspeichern(int anzahl, const std::vector<std::vector<int>>& in_out, const std::vector<std::vector<int>>& in_in) {
+void parameterspeichern(int anzahl, const std::vector<std::vector<int>>& in_out, const std::vector<std::vector<int>>& in_in, const std::vector<std::vector<int>>& out_out) {
 
     SD.begin(chipSelect);
 
@@ -59,6 +59,24 @@ void parameterspeichern(int anzahl, const std::vector<std::vector<int>>& in_out,
             }else if(10000 < in_in[r][c]){
                 dataFile.printf("%d|%d|/|%d|Hochohmig", r, c, in_in[r][c]);
             }else dataFile.printf("%d|%d|/|%d|/", r, c, in_in[r][c]);
+            
+        }
+
+    }
+
+    for(int r = 0; r < anzahl; r++){
+
+        for(int c = 0; c < anzahl; c++){
+
+            if(in_in[r][c] < 10){
+                dataFile.printf("%d|%d|/|%d|Leitend", r, c, out_out[r][c]);
+            } else if(10 < in_in[r][c] < 100){
+                dataFile.printf("%d|%d|/|%d|Widerstand", r, c, out_out[r][c]);
+            }else if(100 < in_in[r][c] < 10000){
+                dataFile.printf("%d|%d|/|%d|Kritisch", r, c, out_out[r][c]);
+            }else if(10000 < in_in[r][c]){
+                dataFile.printf("%d|%d|/|%d|Hochohmig", r, c, out_out[r][c]);
+            }else dataFile.printf("%d|%d|/|%d|/", r, c, out_out[r][c]);
             
         }
 
