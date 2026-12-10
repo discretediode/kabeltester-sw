@@ -130,7 +130,7 @@ std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl){
       muxADC_L2.enable();
       muxADC_L2.setChannel(i-16);
     } 
-    for(uint8_t j=i; j<PinAnzahl ; j++) {    
+    for(uint8_t j=i+1; j<PinAnzahl ; j++) {    
       if(j<16) {
       muxPWR_R1.enable();
       muxPWR_R2.disable();
@@ -165,7 +165,7 @@ std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl){
       muxADC_R2.enable();
       muxADC_R2.setChannel(i-16);
     } 
-    for(uint8_t j=i; j<PinAnzahl ; j++) {    
+    for(uint8_t j=i+1; j<PinAnzahl ; j++) {    
       if(j<16) {
       muxPWR_R1.enable();
       muxPWR_R2.disable();
