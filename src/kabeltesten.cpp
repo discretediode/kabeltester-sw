@@ -81,6 +81,15 @@ Messwert messe(Seite speise_seite, uint8_t speise_pol,
     return m;
 }
 
+/* Verdrahtung laut LOETPLAN.md: 3V3 -> 1k -> LED -> Expanderpin. Der
+ * PCF8575 kann nur senken, LED leuchtet also bei LOW. */
+void leds_setzen(uint8_t maske)
+{
+    iox.set(IOX_LED_RE, !(maske & 1));
+    iox.set(IOX_LED_GE, !(maske & 2));
+    iox.set(IOX_LED_GN, !(maske & 4));
+}
+
 Messwert messe_durchgang(uint8_t pol)
 {
     return messe(LINKS, pol, RECHTS, pol);

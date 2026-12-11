@@ -30,6 +30,12 @@ Messwert messe(Seite speise_seite, uint8_t speise_pol,
 /* Durchgang Pol n links <-> Pol n rechts. Immer Kelvin. */
 Messwert messe_durchgang(uint8_t pol);
 
+/* Die drei Status-LEDs haengen am selben PCF8575 wie die MUX-Enables,
+ * deshalb muessen sie ueber dieses Modul laufen - ein zweites Iox-Objekt
+ * haette seinen eigenen Schattenzustand und wuerde die Enables ueberschreiben.
+ * maske: Bit0 = rot, Bit1 = gelb, Bit2 = gruen (siehe UiLed in ui.h). */
+void leds_setzen(uint8_t maske);
+
 /* Einmalige Kalibrierung gegen einen bekannten Widerstand an Pol n
  * (beide Seiten gebrueckt). Setzt g_R_eff. true bei Erfolg. */
 bool kalibriere(uint8_t pol, float r_referenz);

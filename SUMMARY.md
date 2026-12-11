@@ -48,7 +48,13 @@ ADS1115's differential reading `AIN0 − AIN1` **directly the voltage across
 the cable**. Current flows through the muxes while the sense lines stay
 essentially current-free — exactly what relays would otherwise be needed for.
 
-**`relay_driver` can be dropped from the Programmstruktur.**
+**Note:** the Angabe explicitly specifies relays for the routing
+("Wegen der niedrigen Widerstände werden für das Routing Relais
+verwendet"). The team has decided to go without them. This is therefore a
+deliberate deviation, not an oversight — written up with the supporting
+numbers in [ABWEICHUNGEN.md](ABWEICHUNGEN.md) (A1), and still to be
+confirmed with the Betreuer. `relay_driver` is accordingly not
+implemented.
 
 ## 3. The measurement
 
@@ -110,7 +116,10 @@ used in the `kelvin` field.
 | `include/kabeltesten.h`, `src/kabeltesten.cpp` | Measurement sequence, corrected topology |
 | `src/messung.cpp` | The two calibration constants |
 | `lib/ADC/src/ADC.*` | Extended with differential mode and autoranging |
+| `include/ui.h`, `src/ui.cpp` | Bedienoberflaeche: Menue, Zustandsmaschine, 16x2-Darstellung, Arduino-frei |
+| `src/main.cpp` | Hardwareseite der UI: LCD, Encoder-ISR, Taster, LEDs |
 | `test/selbsttest.cpp` | Host-side self-test, no hardware required |
+| `test/uitest.cpp` | Host-side self-test der Bedienlogik, no hardware required |
 | `HARDWARE.md` | Hardware blockers for the software team |
 
 Removed: `include/adc_driver.h` (never implemented, superseded by `lib/ADC`)
@@ -134,15 +143,60 @@ replaced by `klassifizierung()`. That file also contains a classic C trap:
 true** — the "Kritisch" and "Hochohmig" branches are unreachable. Clang
 rejects it outright at compile time.
 
-## 5. Building and checking
+## 5. The user interface
+
+Display is an HD44780 16x2 on I2C 0x27, input is the rotary encoder plus its
+push-button and the external button, output also the three LEDs.
+
+`ui.cpp` holds the whole state machine and is **Arduino-free**, exactly like
+`messung.h`: the measurement function arrives as a function pointer and the
+clock as a `tick(now_ms)` parameter. That is what makes `test/uitest.cpp`
+possible — menu navigation, the scan sequence, bridge detection and the
+16-column formatting are all checked on the host, with no board and no
+display.
+
+States (the WAIT/READ/ADD/SCAN/DISPLAY machine from `Programmstruktur.docx`):
+
+| Zustand | Bedeutung |
+|---|---|
+| `Z_MENU`    | WAIT. Messen / Ergebnisse / Polzahl / Kalibrieren / Soll laden |
+| `Z_WERT`    | Zahl einstellen (Polzahl 1..32, Kalibrierwiderstand 1..100 Ohm) |
+| `Z_SCAN`    | Messlauf, ein Messschritt pro `tick()`, jederzeit abbrechbar |
+| `Z_ANZEIGE` | DISPLAY. Befunde mit dem Encoder durchblaettern |
+| `Z_MELDUNG` | kurze Rueckmeldung, laeuft nach 1,5 s selbst ab |
+
+READ and ADD are deliberately still a placeholder — see point 7, the file
+format for the target configuration is undecided.
+
+A scan is 32 continuity measurements plus the pole pairs of each side
+(2 x 496 at 32 poles), 1024 measurements in total, roughly 20 s. Poles are
+displayed 1-based because the connectors are labelled 1..32; internally
+everything stays 0-based.
+
+**Caveat worth knowing:** without a target configuration the device cannot
+say pass/fail, only "auffaellig" — a pole that does not conduct, or a bridge
+between two poles of the same side. Whether that bridge is wanted is exactly
+what the Soll file would say. The red/green LED therefore means "something is
+noteworthy", not "cable defective". `config_parser` upgrades this to a real
+Soll/Ist comparison without touching the UI structure.
+
+## 6. Building and checking
 
 ```sh
 # Firmware
-pio run                     # -> SUCCESS, RAM 6.7 %, Flash 22.1 %
+pio run                     # -> SUCCESS, RAM 7.2 %, Flash 22.8 %
 
 # Check the measurement maths without hardware
 c++ -std=c++17 -I include test/selbsttest.cpp src/messung.cpp -o /tmp/st && /tmp/st
+
+# Check the UI logic without hardware or display
+c++ -std=c++17 -I include test/uitest.cpp src/ui.cpp src/messung.cpp -o /tmp/ui && /tmp/ui
 ```
+
+`arduino-libraries/SD@^1.3.0` was removed from `lib_deps`: that is the AVR
+library, its `Sd2PinMap.h` rejects the ESP32 outright ("Architecture or board
+not supported"). The ESP32 core ships its own `SD`, which `abspeichern.h`
+picks up without any entry.
 
 The self-test recomputes the reference points from the network analysis, for
 both the Kelvin and the single-ended path. Worst case is 0.65 % at 1 Ω
@@ -151,11 +205,11 @@ reference voltages to four decimals in the test table, not from the formula —
 the derivation itself is exact. It also checks all four category boundaries,
 the open-cable case and the calibration function.
 
-`src/main.cpp` is deliberately just one pass over all 32 poles with output to
-the serial port — enough to exercise the measurement chain as soon as a board
-exists.
+`src/main.cpp` is now the hardware half of the UI (LCD, encoder, buttons,
+LEDs) and additionally dumps every finished scan to the serial port, so the
+measurement chain stays observable without a display.
 
-## 6. Open items
+## 7. Open items
 
 **To settle before fabrication** (details in [HARDWARE.md](HARDWARE.md)): six
 signals sit on GPIO 6–11 (internal flash, the module won't boot), the
@@ -170,10 +224,14 @@ LEDs — which is what the software already assumes.
 
 | Module | Owner |
 |---|---|
-| `ui_driver` (display, rotary encoder) | Rafael |
 | `storage_driver`, `report_generator` | Luca |
-| State machine (WAIT/READ/ADD/SCAN/DISPLAY) | unassigned |
 | `config_parser` | unassigned — missing from `Programmstruktur.docx` even though the READ state needs it |
+
+`ui_driver` and the state machine are built (point 5). `storage_driver` does
+not need a UI change: it reads the results through the `Ui` getters
+(`pole()`, `durchgang(pol)`, `bruecken()`, `bruecke(i)`, `auffaellig()`),
+which is what `befunde_ausgeben()` in `main.cpp` already does for the serial
+output.
 
 `config_parser` and `report_generator` are still waiting on an **example text
 format** for the target configuration. That is not a missing file but a team
