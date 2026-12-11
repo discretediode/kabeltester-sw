@@ -85,5 +85,8 @@ on it:
   at ±0.256 V. Ample margin.
 * `R_cable = (AIN0 − AIN1) / AIN1 × R_eff` is exact, and the 1 k dominates
   `R_eff`, so mux spread only contributes ~2 % error.
-* No relays are needed. `relay_driver` can be dropped from the
-  Programmstruktur.
+* No relays are needed to hit the 0–1 Ω category. Note that the Angabe
+  does specify relays for the routing — the team has decided to go with
+  the four-wire measurement instead. That deviation is written up and
+  justified in `ABWEICHUNGEN.md` (A1) and still needs the Betreuer's
+  sign-off.
