@@ -5,8 +5,99 @@
 #include "abspeichern.h"
 #include <vector>
 
+
+// enums and structs
+enum State{
+  STATE_MODUS_WAEHLEN,
+  STATE_KABEL_EINSTECKEN,
+  STATE_TESTEN,
+  STATE_AUSGABE,
+  STATE_SPEICHERN
+};
+
+enum MessModus : uint8_t {
+  MODUS_END_TO_END    = 1,
+  MODUS_STECKERSEITIG = 2
+};
+
+struct UiEvents {
+  int encDelta  = 0;     // -1 = links, 0 = nichts, +1 = rechts
+  bool encClick = false; // true genau einmal beim Encoder-Druck
+  bool btnClick = false; // true genau einmal beim Push-Button-Druck
+};
+
+constexpr uint8_t MIN_PINS       = 1;
+constexpr uint8_t MAX_PINS       = 32;
+constexpr int     DISPLAY_ZEILEN = 4; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
+
+// Globale Zustandsvariablen
+State     currentState = STATE_MODUS_WAEHLEN;
+bool stateEntered = false;
+bool displayDirty = true;
+
+MessModus modus = MODUS_END_TO_END;
+int scrollIndex = 0;
+uint8_t   pinAnzahl    = 1;
+
+bool      speicherErfolg = false;
+char      letzterDateiname[16] = "";
+
+
 // put function declarations here:
 int myFunction(int, int);
+void changeState(State nextState);
+void uiShowModusWaehlen(MessModus aktuellerModus);
+const char* modusName(MessModus m);
+void uiShowKabelEinstecken(MessModus aktuellerModus, uint8_t pins);
+UiEvents readUiEvents();
+void uiShowTesten(MessModus aktuellerModus, uint8_t pins);
+
+//Hilfsfunktionen; später einfach durch echten Display Encoder und Button-Code ersetzen
+UiEvents readUiEvents() {
+  UiEvents ev;
+
+  if (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == 'a' || c == 'A') ev.encDelta = -1;
+    else if (c == 'd' || c == 'D') ev.encDelta = +1;
+    else if (c == 'e' || c == 'E') ev.encClick = true;
+    else if (c == 'b' || c == 'B') ev.btnClick = true;
+  }
+
+  return ev;
+}
+
+void changeState(State nextState) {
+  currentState = nextState;
+  stateEntered = false;
+  displayDirty = true;
+}
+
+const char* modusName(MessModus m) {
+  return (m == MODUS_END_TO_END) ? "End-to-End" : "Steckerseitig (L/R)";
+}
+
+void uiShowModusWaehlen(MessModus aktuellerModus) {
+  Serial.println("\n=== [1] MODUS WAEHLEN ===");
+  Serial.printf("  %s End-to-End\n",  aktuellerModus == MODUS_END_TO_END    ? ">" : " ");
+  Serial.printf("  %s Steckerseitig (L/R)\n", aktuellerModus == MODUS_STECKERSEITIG ? ">" : " ");
+  Serial.println("[a/d] drehen | [e] Encoder-Druck = Weiter");
+}
+
+void uiShowKabelEinstecken(MessModus aktuellerModus, uint8_t pins) {
+  Serial.println("\n=== [2] KABEL EINSTECKEN ===");
+  Serial.printf("  Modus: %s\n", modusName(aktuellerModus));
+  Serial.printf("  Pin-Anzahl: %u (1..32)\n", pins);
+  Serial.println("[a/d] Pins einstellen | [b] Push-Button = Test starten | [e] Zurueck");
+}
+void uiShowTesten(MessModus aktuellerModus, uint8_t pins) {
+  Serial.println("\n=== [3] TESTEN ===");
+  Serial.printf("  Messung laeuft (%s, %u Pins)...\n", modusName(aktuellerModus), pins);
+}
+
+
+
+
 
 void setup() {
   // put your setup code here, to run once:
@@ -16,23 +107,54 @@ void setup() {
   int modus;
   std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
   std::vector<std::vector<int>> in_in;
+
   
   for (int i = 7; i >= 1; --i) {
     in_in.push_back(std::vector<int>(i)); // Jede Zeile bekommt genau 'i' Plätze
   }
+
+  Serial.println("Kabeltester gestartet.");
 }
 
 void loop() {
   // put your main code here, to run repeatedly:z
+  UiEvents ev = readUiEvents();
+  switch (currentState) {
+
+    // --------------------------------------------------------
+    // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
+    // --------------------------------------------------------
+    case STATE_MODUS_WAEHLEN:
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
+    // --------------------------------------------------------
+    case STATE_KABEL_EINSTECKEN:
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 3: Messung einmalig ausführen -> automatisch weiter
+    // --------------------------------------------------------
+    case STATE_TESTEN:
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 4: Messdaten anzeigen & mit Encoder scrollen
+    // --------------------------------------------------------
+    case STATE_AUSGABE:
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 5: Einmalig auf SD speichern -> warten auf Button
+    // --------------------------------------------------------
+    case STATE_SPEICHERN:
+      // Messdaten speichern
+      break;
+  }
 }
 
 // put function definitions here:
 int myFunction(int x, int y) {
   return x + y;
 }
-/*void setup() {
-  // put your setup code here, to run once:
-  Kabel_ini();
-  test(5);
-  
-}*/
