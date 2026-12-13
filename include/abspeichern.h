@@ -12,16 +12,16 @@ void parameterspeichern(int anzahl, const std::vector<std::vector<int>>& in_out,
     SD.begin(chipSelect);
 
     int N = 1;
-    char filename[13];
+    char filename[16];
     int counter = anzahl -1;
 
     // Dateinamen generieren
-    sprintf(filename, "data%d.txt", N);
+    sprintf(filename, "/data%d.txt", N);
 
     // Schleife läuft, solange die Datei bereits existiert
     while (SD.exists(filename)) {
         N++;
-        sprintf(filename, "data%d.txt", N);
+        sprintf(filename, "/data%d.txt", N);
     }
 
     File dataFile = SD.open(filename, FILE_WRITE);
