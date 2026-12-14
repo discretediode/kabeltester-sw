@@ -1,70 +1,46 @@
+#pragma once
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
-#include<iostream>
-#include<string.h>
-#include<vector>
+#include <vector>
+#include "MessDaten.h"
 
 const int chipSelect = 5;
 
-void parameterspeichern(int anzahl, const std::vector<std::vector<int>>& in_out, const std::vector<std::vector<int>>& in_in) {
-
-    SD.begin(chipSelect);
+bool parameterspeichern(const std::vector<MessEintrag>& ergebnisse, char* savedFilename = nullptr, size_t nameSize = 0) {
+    if (!SD.begin(chipSelect)) {
+        Serial.println("FEHLER: SD-Karte konnte nicht initialisiert werden!");
+        return false;
+    }
 
     int N = 1;
     char filename[16];
-    int counter = anzahl -1;
+    snprintf(filename, sizeof(filename), "/data%d.txt", N);
 
-    // Dateinamen generieren
-    sprintf(filename, "/data%d.txt", N);
-
-    // Schleife läuft, solange die Datei bereits existiert
     while (SD.exists(filename)) {
         N++;
-        sprintf(filename, "/data%d.txt", N);
+        snprintf(filename, sizeof(filename), "/data%d.txt", N);
     }
 
     File dataFile = SD.open(filename, FILE_WRITE);
-
-    dataFile.print("Pin_In|Pin_In|Pin_Out|Widerstand in Ohm|Kategorie\n");
-
-    for(int r = 0; r < anzahl; r++){
-
-        for(int c = 0; c < counter; c++){
-
-            if(in_in[r][c] < 10){
-                dataFile.printf("%d|/|%d|%d|Leitend", r, c, in_out[r][c]);
-            } else if(10 < in_in[r][c] < 100){
-                dataFile.printf("%d|/|%d|%d|Widerstand", r, c, in_out[r][c]);
-            }else if(100 < in_in[r][c] < 10000){
-                dataFile.printf("%d|/|%d|%d|Kritisch", r, c, in_out[r][c]);
-            }else if(10000 < in_in[r][c]){
-                dataFile.printf("%d|/|%d|%d|Hochohmig", r, c, in_out[r][c]);
-            }else dataFile.printf("%d|/|%d|%d|/", r, c, in_out[r][c]);
-            
-        }
-        counter = counter -1;
+    if (!dataFile) {
+        Serial.println("FEHLER: Datei konnte nicht geoeffnet werden!");
+        return false;
     }
 
-    for(int r = 0; r < anzahl; r++){
+    dataFile.print("Typ|Pin_A|Pin_B|Widerstand_Ohm|Kategorie\n");
 
-        for(int c = 0; c < anzahl; c++){
-
-            if(in_in[r][c] < 10){
-                dataFile.printf("%d|%d|/|%d|Leitend", r, c, in_in[r][c]);
-            } else if(10 < in_in[r][c] < 100){
-                dataFile.printf("%d|%d|/|%d|Widerstand", r, c, in_in[r][c]);
-            }else if(100 < in_in[r][c] < 10000){
-                dataFile.printf("%d|%d|/|%d|Kritisch", r, c, in_in[r][c]);
-            }else if(10000 < in_in[r][c]){
-                dataFile.printf("%d|%d|/|%d|Hochohmig", r, c, in_in[r][c]);
-            }else dataFile.printf("%d|%d|/|%d|/", r, c, in_in[r][c]);
-            
-        }
-
+    for (const auto& e : ergebnisse) {
+        dataFile.printf("%s|%u|%u|%.1f|%s\n",
+                        e.typ, e.pinA, e.pinB, e.widerstand, e.kategorie);
     }
-
 
     dataFile.close();
 
+    if (savedFilename != nullptr && nameSize > 0) {
+        strncpy(savedFilename, filename, nameSize - 1);
+        savedFilename[nameSize - 1] = '\0';
+    }
+
+    return true;
 }

@@ -28,19 +28,21 @@ struct UiEvents {
 
 constexpr uint8_t MIN_PINS       = 1;
 constexpr uint8_t MAX_PINS       = 32;
-constexpr int     DISPLAY_ZEILEN = 4; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
+constexpr int DISPLAY_ZEILEN = 4; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
 
 // Globale Zustandsvariablen
-State     currentState = STATE_MODUS_WAEHLEN;
+State currentState = STATE_MODUS_WAEHLEN;
 bool stateEntered = false;
 bool displayDirty = true;
 
 MessModus modus = MODUS_END_TO_END;
 int scrollIndex = 0;
-uint8_t   pinAnzahl    = 1;
+uint8_t pinAnzahl    = 1;
 
-bool      speicherErfolg = false;
-char      letzterDateiname[16] = "";
+std::vector<MessEintrag> ergebnisse;
+
+bool speicherErfolg = false;
+char letzterDateiname[16] = "";
 
 
 // put function declarations here:
@@ -51,8 +53,10 @@ const char* modusName(MessModus m);
 void uiShowKabelEinstecken(MessModus aktuellerModus, uint8_t pins);
 UiEvents readUiEvents();
 void uiShowTesten(MessModus aktuellerModus, uint8_t pins);
+void uiShowAusgabe(const std::vector<MessEintrag>& daten, int startZeile);
+void uiShowSpeichern(bool ok, const char* dateiname);
 
-//Hilfsfunktionen; später einfach durch echten Display Encoder und Button-Code ersetzen
+// Hilfsfunktionen; später einfach durch echten Display Encoder und Button-Code ersetzen
 UiEvents readUiEvents() {
   UiEvents ev;
 
@@ -95,54 +99,160 @@ void uiShowTesten(MessModus aktuellerModus, uint8_t pins) {
   Serial.printf("  Messung laeuft (%s, %u Pins)...\n", modusName(aktuellerModus), pins);
 }
 
+void uiShowAusgabe(const std::vector<MessEintrag>& daten, int startZeile) {
+  Serial.println("\n=== [4] AUSGABE ===");
+
+  if (daten.empty()) {
+    Serial.println("  (Keine Messdaten vorhanden)");
+  } else {
+    Serial.printf("  Eintraege %d..%d von %u:\n",
+                  startZeile + 1,
+                  min(startZeile + DISPLAY_ZEILEN, static_cast<int>(daten.size())),
+                  static_cast<unsigned>(daten.size()));
+
+    char zeile[64];
+    for (int i = 0; i < DISPLAY_ZEILEN; i++) {
+      int idx = startZeile + i;
+      if (idx >= static_cast<int>(daten.size())) break;
+
+      formatMessZeile(daten[idx], zeile, sizeof(zeile));
+      Serial.printf("  %s\n", zeile);
+    }
+  }
+
+  Serial.println("[a/d] Scrollen | [b] Speichern (SD) | [e] Ohne Speichern zurueck");
+}
+
+void uiShowSpeichern(bool ok, const char* dateiname) {
+  Serial.println("\n=== [5] SPEICHERN ===");
+  if (ok) {
+    Serial.printf("  Gespeichert als: %s\n", dateiname);
+  } else {
+    Serial.println("  FEHLER beim Speichern auf SD-Karte!");
+  }
+  Serial.println("[b] Push-Button = Zurueck zu Modus waehlen");
+}
 
 
 
 
 void setup() {
   // put your setup code here, to run once:
-  
-  int result = myFunction(3, 3);
-  int anzahl;
-  int modus;
-  std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
-  std::vector<std::vector<int>> in_in;
-
-  
-  for (int i = 7; i >= 1; --i) {
-    in_in.push_back(std::vector<int>(i)); // Jede Zeile bekommt genau 'i' Plätze
-  }
+  Serial.begin(115200);
+  delay(500);
 
   Serial.println("Kabeltester gestartet.");
+  changeState(STATE_MODUS_WAEHLEN);
 }
 
 void loop() {
   // put your main code here, to run repeatedly:z
   UiEvents ev = readUiEvents();
-  switch (currentState) {
+  switch (currentState) 
+  {
 
     // --------------------------------------------------------
     // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
     // --------------------------------------------------------
     case STATE_MODUS_WAEHLEN:
+      if (!stateEntered) {
+      stateEntered = true;
+      displayDirty = true;
+      }
+
+      if (ev.encDelta != 0) {
+        modus = (modus == MODUS_END_TO_END) ? MODUS_STECKERSEITIG : MODUS_END_TO_END;
+        displayDirty = true;
+      }
+
+      if (displayDirty) {
+        uiShowModusWaehlen(modus);
+        displayDirty = false;
+      }
+
+      if (ev.encClick) {
+        changeState(STATE_KABEL_EINSTECKEN);
+      }
       break;
 
     // --------------------------------------------------------
     // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
     // --------------------------------------------------------
     case STATE_KABEL_EINSTECKEN:
+      if (!stateEntered) {
+        stateEntered = true;
+        displayDirty = true;
+      }
+
+      if (ev.encDelta != 0) {
+        int neu = static_cast<int>(pinAnzahl) + ev.encDelta;
+        if (neu < MIN_PINS) neu = MIN_PINS;
+        if (neu > MAX_PINS) neu = MAX_PINS;
+
+        if (neu != pinAnzahl) {
+          pinAnzahl = static_cast<uint8_t>(neu);
+          displayDirty = true;
+        }
+      }
+
+      if (displayDirty) {
+        uiShowKabelEinstecken(modus, pinAnzahl);
+        displayDirty = false;
+      }
+
+      if (ev.btnClick) {
+        changeState(STATE_TESTEN);
+      } else if (ev.encClick) {
+        changeState(STATE_MODUS_WAEHLEN); // Zurück zur Moduswahl
+      }
       break;
 
     // --------------------------------------------------------
     // Zustand 3: Messung einmalig ausführen -> automatisch weiter
     // --------------------------------------------------------
     case STATE_TESTEN:
+       if (!stateEntered) {
+        stateEntered = true;
+        uiShowTesten(modus, pinAnzahl);
+
+        matrix_scanner(pinAnzahl, static_cast<uint8_t>(modus), ergebnisse);
+
+        scrollIndex = 0;
+        changeState(STATE_AUSGABE);
+      }   
       break;
 
     // --------------------------------------------------------
     // Zustand 4: Messdaten anzeigen & mit Encoder scrollen
     // --------------------------------------------------------
     case STATE_AUSGABE:
+      if (!stateEntered) {
+      stateEntered = true;
+      displayDirty = true;
+      }
+
+      if (ev.encDelta != 0 && !ergebnisse.empty()) {
+        int maxScroll = static_cast<int>(ergebnisse.size()) - 1;
+        int neu = scrollIndex + ev.encDelta;
+        if (neu < 0) neu = 0;
+        if (neu > maxScroll) neu = maxScroll;
+
+        if (neu != scrollIndex) {
+          scrollIndex = neu;
+          displayDirty = true;
+        }
+      }
+
+      if (displayDirty) {
+        uiShowAusgabe(ergebnisse, scrollIndex);
+        displayDirty = false;
+      }
+
+      if (ev.btnClick) {
+        changeState(STATE_SPEICHERN);
+      } else if (ev.encClick) {
+        changeState(STATE_MODUS_WAEHLEN); // Ohne Speichern zurück
+      }
       break;
 
     // --------------------------------------------------------
@@ -150,11 +260,17 @@ void loop() {
     // --------------------------------------------------------
     case STATE_SPEICHERN:
       // Messdaten speichern
-      break;
+      if (!stateEntered) {
+        stateEntered = true;
+        speicherErfolg = parameterspeichern(ergebnisse, letzterDateiname, sizeof(letzterDateiname));
+        uiShowSpeichern(speicherErfolg, letzterDateiname);
+        displayDirty = false;
+      }
+
+      if (ev.btnClick) {
+        changeState(STATE_MODUS_WAEHLEN);
+      }
+      break;      
   }
 }
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
-}

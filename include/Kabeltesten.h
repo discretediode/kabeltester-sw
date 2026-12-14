@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "MUX.h"
+#include "MessDaten.h"
 #include "ADC.h"
 
 //MUX enable Pins
@@ -95,12 +96,12 @@
 
 // put function declarations here:
 void Kabel_ini();
-void Kabel_End2End(uint8_t PinAnzahl);
-void Kabel_SteckerL(uint8_t PinAnzahl);
-void Kabel_SteckerR(uint8_t PinAnzahl);
+void Kabel_End2End(uint8_t PinAnzahl, std::vector<MessEintrag>& ergebnisse);
+void Kabel_SteckerL(uint8_t PinAnzahl, std::vector<MessEintrag>& ergebnisse);
+void Kabel_SteckerR(uint8_t PinAnzahl, std::vector<MessEintrag>& ergebnisse);
 float Spannungsteiler(float U_mess);
-const char* Klassifizierung(float R_Kabel, uint8_t PinAnzahl);
-void matrix_scanner(uint8_t PinAnzahl, uint8_t choice);
+const char* Klassifizierung(float R_Kabel);
+void matrix_scanner(uint8_t PinAnzahl, uint8_t choice, std::vector<MessEintrag>& ergebnisse);
 void test(int i);
 
 
@@ -132,154 +133,128 @@ void Kabel_ini(){
 }
 
 
-void Kabel_End2End(uint8_t PinAnzahl){
-  for(uint8_t i=0; i<PinAnzahl ; i++) {   //32 mit Variable erstezen eingeabe der pins 
-    if(i<16) {
+void Kabel_End2End(uint8_t PinAnzahl, std::vector<MessEintrag>& ergebnisse) {
+  ergebnisse.reserve(ergebnisse.size() + PinAnzahl * PinAnzahl);
+
+  for (uint8_t i = 0; i < PinAnzahl; i++) {
+    if (i < 16) {
       muxADC_L1.enable();
       muxADC_L2.disable();
       muxADC_L1.setChannel(i);
-    }
-    else{
+    } else {
       muxADC_L1.disable();
       muxADC_L2.enable();
-      muxADC_L2.setChannel(i-16);
-    } 
-    for(uint8_t j=0; j<PinAnzahl ; j++) {   //32 mit Variable erstezen eingeabe der pins 
-      if(j<16) {
-      muxPWR_L1.enable();
-      muxPWR_L2.disable();
-      muxPWR_L1.setChannel(j);
-      }
-      else if(j>=16) {
-      muxPWR_L1.disable();
-      muxPWR_L2.enable();
-      muxPWR_L2.setChannel(j-16);
-      } 
-      //ADC messen Rechnen Klassifizieren 
-      float voltE2E  = adc.readVolt(CH_A0); //wo wird der Kanal definiert???
-      float U_mess  = adc.readVolt(CH_A0);
-      //......
-
+      muxADC_L2.setChannel(i - 16);
     }
-  }
 
-
-}
-void Kabel_SteckerL(uint8_t PinAnzahl){
-  for(uint8_t i=0; i<PinAnzahl ; i++) {   //32 mit Variable erstezen eingeabe der pins 
-    if(i<16) {
-      muxADC_L1.enable();
-      muxADC_L2.disable();
-      muxADC_L1.setChannel(i);
-    }
-    else{
-      muxADC_L1.disable();
-      muxADC_L2.enable();
-      muxADC_L2.setChannel(i-16);
-    } 
-    for(uint8_t j=i; j<PinAnzahl ; j++) {   //32 mit Variable erstezen eingeabe der pins 
-      if(j<16) {
-      muxPWR_R1.enable();
-      muxPWR_R2.disable();
-      muxPWR_R1.setChannel(j);
+    for (uint8_t j = 0; j < PinAnzahl; j++) {
+      if (j < 16) {
+        muxPWR_L1.enable();
+        muxPWR_L2.disable();
+        muxPWR_L1.setChannel(j);
+      } else {
+        muxPWR_L1.disable();
+        muxPWR_L2.enable();
+        muxPWR_L2.setChannel(j - 16);
       }
-      else{
-      muxPWR_R1.disable();
-      muxPWR_R2.enable();
-      muxPWR_R2.setChannel(j-16);
-      //ADC messen Rechnen Klassifizieren 
-      float voltSTL  = adc.readVolt(CH_A0);
-      float U_mess  = adc.readVolt(CH_A0);
-      //......
-      } 
+
+      delay(2);
+      float U_mess = adc.readVolt(CH_A0);
+      float R_Kabel = Spannungsteiler(U_mess);
+
+      ergebnisse.push_back({
+        "E2E",
+        static_cast<uint8_t>(i + 1),
+        static_cast<uint8_t>(j + 1),
+        R_Kabel,
+        Klassifizierung(R_Kabel)
+      });
     }
   }
 }
 
-void Kabel_SteckerR(uint8_t PinAnzahl){
-  for(uint8_t i=0; i<PinAnzahl ; i++) {   //32 mit Variable erstezen eingeabe der pins 
-    if(i<16) {
+void Kabel_SteckerL(uint8_t PinAnzahl, std::vector<MessEintrag>& ergebnisse) {
+  for (uint8_t i = 0; i < PinAnzahl; i++) {
+    if (i < 16) {
+      muxADC_L1.enable();
+      muxADC_L2.disable();
+      muxADC_L1.setChannel(i);
+    } else {
+      muxADC_L1.disable();
+      muxADC_L2.enable();
+      muxADC_L2.setChannel(i - 16);
+    }
+
+    // j = i + 1 überspringt Pin mit sich selbst (falls gewünscht, wieder auf j = i ändern)
+    for (uint8_t j = i + 1; j < PinAnzahl; j++) {
+      if (j < 16) {
+        muxPWR_R1.enable();
+        muxPWR_R2.disable();
+        muxPWR_R1.setChannel(j);
+      } else {
+        muxPWR_R1.disable();
+        muxPWR_R2.enable();
+        muxPWR_R2.setChannel(j - 16);
+      }
+
+      delay(2);
+      float U_mess = adc.readVolt(CH_A0);
+      float R_Kabel = Spannungsteiler(U_mess);
+
+      ergebnisse.push_back({
+        "L",
+        static_cast<uint8_t>(i + 1),
+        static_cast<uint8_t>(j + 1),
+        R_Kabel,
+        Klassifizierung(R_Kabel)
+      });
+    }
+  }
+}
+
+void Kabel_SteckerR(uint8_t PinAnzahl, std::vector<MessEintrag>& ergebnisse) {
+  for (uint8_t i = 0; i < PinAnzahl; i++) {
+    if (i < 16) {
       muxADC_R1.enable();
       muxADC_R2.disable();
       muxADC_R1.setChannel(i);
-    }
-    else{
+    } else {
       muxADC_R1.disable();
       muxADC_R2.enable();
-      muxADC_R2.setChannel(i-16);
-    } 
-    for(uint8_t j=i; j<PinAnzahl ; j++) {   //32 mit Variable erstezen eingeabe der pins 
-      if(j<16) {
-      muxPWR_R1.enable();
-      muxPWR_R2.disable();
-      muxPWR_R1.setChannel(j);
+      muxADC_R2.setChannel(i - 16);
+    }
+
+    for (uint8_t j = i + 1; j < PinAnzahl; j++) {
+      if (j < 16) {
+        muxPWR_R1.enable();
+        muxPWR_R2.disable();
+        muxPWR_R1.setChannel(j);
+      } else {
+        muxPWR_R1.disable();
+        muxPWR_R2.enable();
+        muxPWR_R2.setChannel(j - 16);
       }
-      else{
-      muxPWR_R1.disable();
-      muxPWR_R2.enable();
-      muxPWR_R2.setChannel(j-16);
-      //ADC messen Rechnen Klassifizieren 
-      float voltStR  = adc.readVolt(CH_A1);
-      float U_mess  = adc.readVolt(CH_A1);
-      //......
-      } 
+
+      delay(2);
+      float U_mess = adc.readVolt(CH_A1);
+      float R_Kabel = Spannungsteiler(U_mess);
+
+      ergebnisse.push_back({
+        "R",
+        static_cast<uint8_t>(i + 1),
+        static_cast<uint8_t>(j + 1),
+        R_Kabel,
+        Klassifizierung(R_Kabel)
+      });
     }
   }
 }
 
-float Spannungsteiler(float U_mess) 
-{
-  float I_bekannt = U_mess / R_KNOWN; // Strom durch den bekannten Widerstand berechnen
-  float R_Kabel = (V_SUPPLY - U_mess) / I_bekannt; // Widerstand des Kabels berechnen
-  return R_Kabel;
-}
-
-const char* Klassifizierung(float R_Kabel)
-{
-   if (R_Kabel <= 1.0 )
-    {
-      return "Leitend";
-    }
-    else if (R_Kabel > 1.0 && R_Kabel <= 1000.0)
-    {
-      return "Schluss";
-    }
-    else if (R_Kabel > 1000.0 && R_Kabel <= 100000.0)
-    {
-      return "Hochohmig";
-    }
-    else if (R_Kabel > 100000.0)
-    {
-      return "Isolierend";
-    }
-    else
-    {
-      return "unbekannt";
-    }
-}
-
-void matrix_scanner(uint8_t PinAnzahl, uint8_t choice)
-{
-  switch (choice) {
-    case 1:
-      // Implementierung für die erste Option
-      Kabel_End2End(PinAnzahl);
-      break;
-    case 2:
-      // Implementierung für die zweite Option
-      Kabel_SteckerL(PinAnzahl);
-      break;
-    case 3:
-      // Implementierung für die dritte Option
-      Kabel_SteckerR(PinAnzahl);
-      break;
-    default:
-      // Standardaktion oder Fehlerbehandlung
-      Serial.println("Ungültige Wahl. Bitte wählen Sie 1, 2 oder 3.");
-      break;
+float Spannungsteiler(float U_mess) {
+  if (U_mess <= 0.001f) {
+    return 1000000.0f; // Schutz gegen Division durch 0 -> Isolierend
   }
 }
-
 
   /*for (uint8_t tx_pin = 0; tx_pin < PinAnzahl; tx_pin++) 
   {
