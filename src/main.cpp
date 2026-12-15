@@ -123,7 +123,48 @@ void setup() {
 
 void loop() {
   // put your main code here, to run repeatedly:z
+UiEvents ev = readUiEvents();
+  switch (currentState) {
 
+    // --------------------------------------------------------
+    // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
+    // --------------------------------------------------------
+    case STATE_MODUS_WAEHLEN:
+      int modus = Modus_Auswaehlen();
+      currentState = STATE_KABEL_EINSTECKEN;
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
+    // --------------------------------------------------------
+    case STATE_KABEL_EINSTECKEN:
+      int pinzahl = Pinzahl_Auswaehlen();
+      Kabel_Einstecken();
+      in_out.assign(pinzahl, std::vector<float>(pinzahl, 0.0f));
+      for (int i = pinzahl -1; i >= 1; --i) {
+        in_in.push_back(std::vector<float>(i, 0.0f)); // Jede Zeile bekommt genau 'i' Plätze
+        }
+      currentState = STATE_TESTEN;
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 3: Messung einmalig ausführen -> automatisch weiter
+    // --------------------------------------------------------
+    case STATE_TESTEN:
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 4: Messdaten anzeigen & mit Encoder scrollen
+    // --------------------------------------------------------
+    case STATE_AUSGABE:
+      break;
+
+    // --------------------------------------------------------
+    // Zustand 5: Einmalig auf SD speichern -> warten auf Button
+    // --------------------------------------------------------
+    case STATE_SPEICHERN:
+      break;
+  }
 }
 
 // put function definitions here:
