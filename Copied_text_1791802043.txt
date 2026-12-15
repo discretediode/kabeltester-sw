@@ -1,0 +1,2 @@
+Messtechnik: 
+Eine Versorgungsspannung von 5V ist vorgegeben. In der Schaltung ist auch einen bekannten Widerstand mitgeschaltet. Mit dem ADC werden wir die Spannung am bekannten Widerstand messen und daraus die Spannung vom Kabel berechnen. Mitgeschaltet ist auch ei  Kondensator zur Glättung des Signals. 
