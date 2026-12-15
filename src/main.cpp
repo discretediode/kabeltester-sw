@@ -27,8 +27,8 @@ struct UiEvents {
 };
 
 constexpr uint8_t MIN_PINS       = 1;
-constexpr uint8_t MAX_PINS       = 32;
-constexpr int     DISPLAY_ZEILEN = 4; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
+constexpr uint8_t MAX_PINS       = 25;
+constexpr int     DISPLAY_ZEILEN = 2; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
 
 // Globale Zustandsvariablen
 State     currentState = STATE_MODUS_WAEHLEN;
