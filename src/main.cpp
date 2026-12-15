@@ -105,12 +105,12 @@ void setup() {
   int result = myFunction(3, 3);
   int anzahl;
   int modus;
-  std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
-  std::vector<std::vector<int>> in_in;
+  std::vector<std::vector<float>> in_out(16, std::vector<float>(16));
+  std::vector<std::vector<float>> in_in;
 
   
   for (int i = 7; i >= 1; --i) {
-    in_in.push_back(std::vector<int>(i)); // Jede Zeile bekommt genau 'i' Plätze
+    in_in.push_back(std::vector<float>(i)); // Jede Zeile bekommt genau 'i' Plätze
   }
 
   Serial.println("Kabeltester gestartet.");
