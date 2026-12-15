@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include "Kabeltesten.h"
-#include<string>
+#include <string>
 #include <SD.h>
 #include "abspeichern.h"
 #include <vector>
@@ -102,58 +102,28 @@ void uiShowTesten(MessModus aktuellerModus, uint8_t pins) {
 
 
 
-void setup() {
-  // put your setup code here, to run once:
-  
-  int result = myFunction(3, 3);
 
-  Serial.println("Kabeltester gestartet.");
+void setup() {  
+  // put your setup code here, to run once:
+  Serial.begin(115200);
+  int result = myFunction(3, 3);
+  int anzahl;
+  int modus;
+  std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
+  std::vector<std::vector<int>> in_in;
+  std::vector<std::vector<int>> out_out;
+  
+  for (int i = 7; i >= 1; --i) {
+    in_in.push_back(std::vector<int>(i)); // Jede Zeile bekommt genau 'i' Plätze
+  }
+
+
+   
 }
 
 void loop() {
   // put your main code here, to run repeatedly:z
-  UiEvents ev = readUiEvents();
-  switch (currentState) {
 
-    // --------------------------------------------------------
-    // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
-    // --------------------------------------------------------
-    case STATE_MODUS_WAEHLEN:
-      int modus = Modus_Auswaehlen();
-      currentState = STATE_KABEL_EINSTECKEN;
-      break;
-
-    // --------------------------------------------------------
-    // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
-    // --------------------------------------------------------
-    case STATE_KABEL_EINSTECKEN:
-      int pinzahl = Pinzahl_Auswaehlen();
-      Kabel_Einstecken();
-      in_out.assign(pinzahl, std::vector<float>(pinzahl, 0.0f));
-      for (int i = pinzahl -1; i >= 1; --i) {
-        in_in.push_back(std::vector<float>(i, 0.0f)); // Jede Zeile bekommt genau 'i' Plätze
-        }
-      currentState = STATE_TESTEN;
-      break;
-
-    // --------------------------------------------------------
-    // Zustand 3: Messung einmalig ausführen -> automatisch weiter
-    // --------------------------------------------------------
-    case STATE_TESTEN:
-      break;
-
-    // --------------------------------------------------------
-    // Zustand 4: Messdaten anzeigen & mit Encoder scrollen
-    // --------------------------------------------------------
-    case STATE_AUSGABE:
-      break;
-
-    // --------------------------------------------------------
-    // Zustand 5: Einmalig auf SD speichern -> warten auf Button
-    // --------------------------------------------------------
-    case STATE_SPEICHERN:
-      break;
-  }
 }
 
 // put function definitions here:
