@@ -1,14 +1,20 @@
 #include <Arduino.h>
 #include <Encoder.h>
+#include <LiquidCrystal_I2C.h>
 
-void Modus_Auswehlen(){
+int Pinzahl_Auswaehlen(){
 
     constexpr uint8_t PIN_CLK = 25;
     constexpr uint8_t PIN_DT = 26;
     constexpr uint8_t PIN_SW  = 27;
+    LiquidCrystal_I2C lcd(0x27,16,2);
 
     Encoder myEnc(PIN_CLK, PIN_DT);
     long oldPosition = 0;
+    lcd.init();
+    lcd.backlight();
+    lcd.setCursor(0,0);
+    lcd.print("Pinzahl wählen:");
 
     while (1){
 
@@ -16,7 +22,82 @@ void Modus_Auswehlen(){
         if(newPosition != oldPosition){
             oldPosition = newPosition;
         }
+        if(oldPosition < 1){
+            oldPosition = 25;
+            newPosition = 25;
+        }
+        if(oldPosition > 25){
+            oldPosition = 1;
+            newPosition = 1;
+        }
+        lcd.setCursor(0,1);
+        lcd.printf("\d", oldPosition);
         if(digitalRead(PIN_SW) == LOW) break;
 
+    }
+    return oldPosition;
+}
+
+int Modus_Auswaehlen(){
+
+    constexpr uint8_t PIN_CLK = 25;
+    constexpr uint8_t PIN_DT = 26;
+    constexpr uint8_t PIN_SW  = 27;
+    LiquidCrystal_I2C lcd(0x27,16,2);
+
+    Encoder myEnc(PIN_CLK, PIN_DT);
+    long oldPosition = 0;
+    lcd.init();
+    lcd.backlight();
+    lcd.setCursor(0,0);
+    lcd.print("Modus wählen:");
+
+    while (1){
+
+        long newPosition = myEnc.read() / 4;
+        if(newPosition != oldPosition){
+            oldPosition = newPosition;
+        }
+        if(oldPosition < 1){
+            oldPosition = 3;
+            newPosition = 3;
+        }
+        if(oldPosition > 3){
+            oldPosition = 1;
+            newPosition = 1;
+        }
+        lcd.setCursor(0,1);
+        switch(oldPosition){
+            case 1:
+                lcd.print("in_in");
+                break;
+            case 2:
+                lcd.print("in_out");
+                break;
+            case 3:
+                lcd.print("beides");
+                break;
+        }
+        if(digitalRead(PIN_SW) == LOW) break;
+
+    }
+    return oldPosition;
+
+}
+
+void Kabel_Einstecken(){
+
+constexpr uint8_t PIN_SW  = 27;
+LiquidCrystal_I2C lcd(0x27,16,2);
+
+lcd.init();
+lcd.backlight();
+lcd.setCursor(0,0);
+lcd.print("Kabel einstecken");
+lcd.setCursor(0,1);
+lcd.print("und bestätigen");
+
+while(1){
+    if(digitalRead(PIN_SW) == LOW) break;
     }
 }

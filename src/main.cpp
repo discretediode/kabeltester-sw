@@ -4,6 +4,7 @@
 #include <SD.h>
 #include "abspeichern.h"
 #include <vector>
+#include "display.h"
 
 
 // enums and structs
@@ -29,6 +30,8 @@ struct UiEvents {
 constexpr uint8_t MIN_PINS       = 1;
 constexpr uint8_t MAX_PINS       = 25;
 constexpr int     DISPLAY_ZEILEN = 2; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
+std::vector<std::vector<float>> in_out;
+std::vector<std::vector<float>> in_in;
 
 // Globale Zustandsvariablen
 State     currentState = STATE_MODUS_WAEHLEN;
@@ -103,15 +106,6 @@ void setup() {
   // put your setup code here, to run once:
   
   int result = myFunction(3, 3);
-  int anzahl;
-  int modus;
-  std::vector<std::vector<float>> in_out(16, std::vector<float>(16));
-  std::vector<std::vector<float>> in_in;
-
-  
-  for (int i = 7; i >= 1; --i) {
-    in_in.push_back(std::vector<float>(i)); // Jede Zeile bekommt genau 'i' Plätze
-  }
 
   Serial.println("Kabeltester gestartet.");
 }
@@ -125,12 +119,21 @@ void loop() {
     // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
     // --------------------------------------------------------
     case STATE_MODUS_WAEHLEN:
+      int modus = Modus_Auswaehlen();
+      currentState = STATE_KABEL_EINSTECKEN;
       break;
 
     // --------------------------------------------------------
     // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
     // --------------------------------------------------------
     case STATE_KABEL_EINSTECKEN:
+      int pinzahl = Pinzahl_Auswaehlen();
+      Kabel_Einstecken();
+      in_out.assign(pinzahl, std::vector<float>(pinzahl, 0.0f));
+      for (int i = pinzahl -1; i >= 1; --i) {
+        in_in.push_back(std::vector<float>(i, 0.0f)); // Jede Zeile bekommt genau 'i' Plätze
+        }
+      currentState = STATE_TESTEN;
       break;
 
     // --------------------------------------------------------
@@ -149,7 +152,6 @@ void loop() {
     // Zustand 5: Einmalig auf SD speichern -> warten auf Button
     // --------------------------------------------------------
     case STATE_SPEICHERN:
-    //Zustand 6: parameterspeichern
       break;
   }
 }
