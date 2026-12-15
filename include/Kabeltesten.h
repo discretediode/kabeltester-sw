@@ -39,6 +39,7 @@
 
 // put function declarations here:
 void Kabel_ini();
+uint8_t Kabel_def(int PinAnzahl);
 std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl);
 std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl);
 std::vector<std::vector<int>> Kabel_SteckerR(uint8_t PinAnzahl);
@@ -77,13 +78,20 @@ void Kabel_ini(){
   adc.begin(I2C_SDA, I2C_SCL, ADC_RDY);
 }
 
-//
-std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl){
+uint8_t Kabel_def(int PinAnzahl){
+  uint8_t M1 = PinAnzahl/2;
+  if (PinAnzahl%2) M1 ++;
+  return M1; 
+  
+}
 
-  std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
+//
+std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl, uint8_t M1){
+
+  std::vector<std::vector<int>> in_out(PinAnzahl, std::vector<int>(PinAnzahl));
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
-    if(i<16) {
+    if(i<M1) {
       muxADC_L1.enable();
       muxADC_L2.disable();
       muxADC_L1.setChannel(i);
@@ -91,18 +99,18 @@ std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl){
     else{
       muxADC_L1.disable();
       muxADC_L2.enable();
-      muxADC_L2.setChannel(i-16);
+      muxADC_L2.setChannel(16-PinAnzahl+i );
     } 
     for(uint8_t j=0; j<PinAnzahl ; j++) {    
-      if(j<16) {
+      if(j<M1) {
       muxPWR_L1.enable();
       muxPWR_L2.disable();
       muxPWR_L1.setChannel(j);
       }
-      else if(j>=16) {
+      else {
       muxPWR_L1.disable();
       muxPWR_L2.enable();
-      muxPWR_L2.setChannel(j-16);
+      muxPWR_L2.setChannel(16-PinAnzahl+j);
       } 
       //ADC messen Rechnen Klassifizieren 
       delay(1);
@@ -115,12 +123,12 @@ std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl){
 
 
 }
-std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl){
+std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl, uint8_t M1){
 
-  std::vector<std::vector<int>> in_in(16, std::vector<int>(16));
+std::vector<std::vector<int>> in_in(PinAnzahl, std::vector<int>(PinAnzahl));
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
-    if(i<16) {
+    if(i<M1) {
       muxADC_L1.enable();
       muxADC_L2.disable();
       muxADC_L1.setChannel(i);
@@ -128,10 +136,10 @@ std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl){
     else{
       muxADC_L1.disable();
       muxADC_L2.enable();
-      muxADC_L2.setChannel(i-16);
+      muxADC_L2.setChannel(16-PinAnzahl+i);
     } 
     for(uint8_t j=i+1; j<PinAnzahl ; j++) {    
-      if(j<16) {
+      if(j<M1) {
       muxPWR_R1.enable();
       muxPWR_R2.disable();
       muxPWR_R1.setChannel(j);
@@ -139,7 +147,7 @@ std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl){
       else{
       muxPWR_R1.disable();
       muxPWR_R2.enable();
-      muxPWR_R2.setChannel(j-16);
+      muxPWR_R2.setChannel(16-PinAnzahl+j);
       }
       //ADC messen Rechnen Klassifizieren 
       delay(1);
@@ -150,12 +158,12 @@ std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl){
   }
 }
 
-std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl){
+std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl, uint8_t M1){
   
-  std::vector<std::vector<int>> out_out(16, std::vector<int>(16));
+std::vector<std::vector<int>> out_out(PinAnzahl, std::vector<int>(PinAnzahl));
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
-    if(i<16) {
+    if(i<M1) {
       muxADC_R1.enable();
       muxADC_R2.disable();
       muxADC_R1.setChannel(i);
@@ -163,10 +171,10 @@ std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl){
     else{
       muxADC_R1.disable();
       muxADC_R2.enable();
-      muxADC_R2.setChannel(i-16);
+      muxADC_R2.setChannel(16-PinAnzahl+i);
     } 
     for(uint8_t j=i+1; j<PinAnzahl ; j++) {    
-      if(j<16) {
+      if(j<M1) {
       muxPWR_R1.enable();
       muxPWR_R2.disable();
       muxPWR_R1.setChannel(j);
@@ -174,7 +182,7 @@ std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl){
       else{
       muxPWR_R1.disable();
       muxPWR_R2.enable();
-      muxPWR_R2.setChannel(j-16);
+      muxPWR_R2.setChannel(16-PinAnzahl+j);
       
       } 
       //ADC messen Rechnen Klassifizieren 
