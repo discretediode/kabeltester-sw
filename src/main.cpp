@@ -149,7 +149,7 @@ void loop() {
     // Zustand 5: Einmalig auf SD speichern -> warten auf Button
     // --------------------------------------------------------
     case STATE_SPEICHERN:
-      // Messdaten speichern
+    //Zustand 6: parameterspeichern
       break;
   }
 }
