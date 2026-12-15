@@ -39,10 +39,10 @@
 
 // put function declarations here:
 void Kabel_ini();
-uint8_t Kabel_def(int PinAnzahl);
-std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl);
-std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl);
-std::vector<std::vector<int>> Kabel_SteckerR(uint8_t PinAnzahl);
+uint8_t Kabel_def(uint8_t PinAnzahl);
+std::vector<std::vector<float>> Kabel_End2End(uint8_t PinAnzahl);
+std::vector<std::vector<float>> Kabel_SteckerL(uint8_t PinAnzahl);
+std::vector<std::vector<float>> Kabel_SteckerR(uint8_t PinAnzahl);
 float Spannungsteiler(float U_mess);
 const char* Klassifizierung(float R_Kabel, uint8_t PinAnzahl);
 void matrix_scanner(uint8_t PinAnzahl, uint8_t choice);
@@ -78,7 +78,7 @@ void Kabel_ini(){
   adc.begin(I2C_SDA, I2C_SCL, ADC_RDY);
 }
 
-uint8_t Kabel_def(int PinAnzahl){
+uint8_t Kabel_def(uint8_t PinAnzahl){
   uint8_t M1 = PinAnzahl/2;
   if (PinAnzahl%2) M1 ++;
   return M1; 
@@ -86,9 +86,10 @@ uint8_t Kabel_def(int PinAnzahl){
 }
 
 //
-std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl, uint8_t M1){
+std::vector<std::vector<float>> Kabel_End2End(uint8_t PinAnzahl){
 
-  std::vector<std::vector<int>> in_out(PinAnzahl, std::vector<int>(PinAnzahl));
+  std::vector<std::vector<float>> in_out(PinAnzahl, std::vector<float>(PinAnzahl));
+  uint8_t M1 =Kabel_def(PinAnzahl);
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<M1) {
@@ -123,9 +124,10 @@ std::vector<std::vector<int>> Kabel_End2End(uint8_t PinAnzahl, uint8_t M1){
 
 
 }
-std::vector<std::vector<int>> Kabel_SteckerL(uint8_t PinAnzahl, uint8_t M1){
+std::vector<std::vector<float>> Kabel_SteckerL(uint8_t PinAnzahl){
 
-std::vector<std::vector<int>> in_in(PinAnzahl, std::vector<int>(PinAnzahl));
+std::vector<std::vector<float>> in_in(PinAnzahl, std::vector<float>(PinAnzahl));
+uint8_t M1 = Kabel_def(PinAnzahl);
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<M1) {
@@ -158,9 +160,10 @@ std::vector<std::vector<int>> in_in(PinAnzahl, std::vector<int>(PinAnzahl));
   }
 }
 
-std::vector<std::vector<int>>  Kabel_SteckerR(uint8_t PinAnzahl, uint8_t M1){
+std::vector<std::vector<float>>  Kabel_SteckerR(uint8_t PinAnzahl){
   
-std::vector<std::vector<int>> out_out(PinAnzahl, std::vector<int>(PinAnzahl));
+std::vector<std::vector<float>> out_out(PinAnzahl, std::vector<float>(PinAnzahl));
+uint8_t M1 = Kabel_def(PinAnzahl);
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<M1) {
@@ -235,9 +238,12 @@ void matrix_scanner(uint8_t PinAnzahl, uint8_t choice)
     case 2:
       // Implementierung für die zweite Option
       Kabel_SteckerL(PinAnzahl);
+      Kabel_SteckerR(PinAnzahl);
       break;
     case 3:
       // Implementierung für die dritte Option
+      Kabel_End2End(PinAnzahl);
+      Kabel_SteckerL(PinAnzahl);
       Kabel_SteckerR(PinAnzahl);
       break;
     default:
