@@ -175,7 +175,29 @@ UiEvents ev = readUiEvents();
     // Zustand 5: Einmalig auf SD speichern -> warten auf Button
     // --------------------------------------------------------
     case STATE_SPEICHERN:
-      parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
+      constexpr uint8_t PIN_CLK = 36;
+      constexpr uint8_t PIN_DT = 39;
+      constexpr uint8_t PIN_SW  = 34;
+      LiquidCrystal_I2C lcd(0x27,16,2); 
+
+      Encoder myEnc(PIN_CLK, PIN_DT);
+      long oldPosition = 0;
+      lcd.init();
+      lcd.backlight();
+      lcd.setCursor(0,0);
+      lcd.print("Speichern?");
+      int antwort = 1; 
+
+      while (digitalRead(PIN_SW) != LOW){
+        long newPosition = myEnc.read() / 4;
+        lcd.setCursor(0,1);
+        if(newPosition < oldPosition) antwort = 0;
+        if(newPosition > oldPosition) antwort = 1;
+        if(newPosition != oldPosition) oldPosition = newPosition;
+        if(antwort == 0) lcd.print("Nein");
+        if(antwort == 1) lcd.print("Ja");
+        
+      if(antwort == 1)parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
       currentState = STATE_MODUS_WAEHLEN;
       break;
   }
