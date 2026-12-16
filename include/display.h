@@ -4,9 +4,9 @@
 
 int Pinzahl_Auswaehlen(){
 
-    constexpr uint8_t PIN_CLK = 25;
-    constexpr uint8_t PIN_DT = 26;
-    constexpr uint8_t PIN_SW  = 27;
+    constexpr uint8_t PIN_CLK = 36;
+    constexpr uint8_t PIN_DT = 39;
+    constexpr uint8_t PIN_SW  = 34;
     LiquidCrystal_I2C lcd(0x27,16,2);
 
     Encoder myEnc(PIN_CLK, PIN_DT);
@@ -38,9 +38,9 @@ int Pinzahl_Auswaehlen(){
 
 int Modus_Auswaehlen(){
 
-    constexpr uint8_t PIN_CLK = 25;
-    constexpr uint8_t PIN_DT = 26;
-    constexpr uint8_t PIN_SW  = 27;
+    constexpr uint8_t PIN_CLK = 36;
+    constexpr uint8_t PIN_DT = 39;
+    constexpr uint8_t PIN_SW  = 34;
     LiquidCrystal_I2C lcd(0x27,16,2);
 
     Encoder myEnc(PIN_CLK, PIN_DT);
@@ -83,7 +83,7 @@ int Modus_Auswaehlen(){
 
 void Kabel_Einstecken(){
 
-constexpr uint8_t PIN_SW  = 27;
+constexpr uint8_t PIN_SW  = 34;
 LiquidCrystal_I2C lcd(0x27,16,2);
 
 lcd.init();

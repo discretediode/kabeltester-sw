@@ -5,9 +5,10 @@
 
 void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>& in_out, const std::vector<std::vector<float>>& in_in){
 
-    constexpr uint8_t PIN_CLK = 25;
-    constexpr uint8_t PIN_DT = 26;
-    constexpr uint8_t PIN_SW  = 27;
+    constexpr uint8_t PIN_CLK = 36;
+    constexpr uint8_t PIN_DT = 39;
+    constexpr uint8_t PIN_SW  = 34;
+    constexpr uint8_t PIN_SW2 = 35;
     LiquidCrystal_I2C lcd(0x27,16,2);
 
     Encoder myEnc(PIN_CLK, PIN_DT);
@@ -17,7 +18,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
     lcd.init();
     lcd.backlight();
 
-    while(1){
+    while(digitalRead(PIN_SW2) != LOW){
 
         if(modus == 3){
             lcd.setCursor(0,0);
