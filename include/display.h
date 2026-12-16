@@ -16,7 +16,7 @@ int Pinzahl_Auswaehlen(){
     lcd.setCursor(0,0);
     lcd.print("Pinzahl wählen:");
 
-    while (1){
+    while (digitalRead(PIN_SW) != LOW){
 
         long newPosition = myEnc.read() / 4;
         if(newPosition != oldPosition){
@@ -32,8 +32,6 @@ int Pinzahl_Auswaehlen(){
         }
         lcd.setCursor(0,1);
         lcd.printf("\d", oldPosition);
-        if(digitalRead(PIN_SW) == LOW) break;
-
     }
     return oldPosition;
 }
@@ -52,7 +50,7 @@ int Modus_Auswaehlen(){
     lcd.setCursor(0,0);
     lcd.print("Modus wählen:");
 
-    while (1){
+    while (digitalRead(PIN_SW) != LOW){
 
         long newPosition = myEnc.read() / 4;
         if(newPosition != oldPosition){
@@ -78,8 +76,6 @@ int Modus_Auswaehlen(){
                 lcd.print("beides");
                 break;
         }
-        if(digitalRead(PIN_SW) == LOW) break;
-
     }
     return oldPosition;
 
@@ -97,7 +93,12 @@ lcd.print("Kabel einstecken");
 lcd.setCursor(0,1);
 lcd.print("und bestätigen");
 
-while(1){
-    if(digitalRead(PIN_SW) == LOW) break;
+while(digitalRead(PIN_SW) != LOW){
+    lcd.init();
+    lcd.backlight();
+    lcd.setCursor(0,0);
+    lcd.print("Kabel einstecken");
+    lcd.setCursor(0,1);
+    lcd.print("und bestätigen");
     }
 }
