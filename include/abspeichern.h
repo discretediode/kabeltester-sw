@@ -6,7 +6,7 @@
 #include<vector>
 
 
-void parameterspeichern(int anzahl, const std::vector<std::vector<float>>& in_out, const std::vector<std::vector<float>>& in_in) {
+void parameterspeichern(int anzahl, int modus, const std::vector<std::vector<float>>& in_out, const std::vector<std::vector<float>>& in_in) {
 
     const int chipSelect = 5;
     SD.begin(chipSelect);

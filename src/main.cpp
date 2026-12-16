@@ -5,6 +5,7 @@
 #include "abspeichern.h"
 #include <vector>
 #include "display.h"
+#include "werteausgabe.h"
 
 
 // enums and structs
@@ -166,12 +167,16 @@ UiEvents ev = readUiEvents();
     // Zustand 4: Messdaten anzeigen & mit Encoder scrollen
     // --------------------------------------------------------
     case STATE_AUSGABE:
+      WerteAusgeben(moduszahl, pinAnzahl, in_out, in_in);
+      currentState = STATE_SPEICHERN;
       break;
 
     // --------------------------------------------------------
     // Zustand 5: Einmalig auf SD speichern -> warten auf Button
     // --------------------------------------------------------
     case STATE_SPEICHERN:
+      parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
+      currentState = STATE_MODUS_WAEHLEN;
       break;
   }
 }
