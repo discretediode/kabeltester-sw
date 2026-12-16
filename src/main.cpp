@@ -34,13 +34,14 @@ std::vector<std::vector<float>> in_out;
 std::vector<std::vector<float>> in_in;
 
 // Globale Zustandsvariablen
-State     currentState = STATE_MODUS_WAEHLEN;
+State currentState = STATE_MODUS_WAEHLEN;
 bool stateEntered = false;
 bool displayDirty = true;
 
 MessModus modus = MODUS_END_TO_END;
 int scrollIndex = 0;
 uint8_t   pinAnzahl    = 1;
+uint8_t  moduszahl = 0;
 
 bool      speicherErfolg = false;
 char      letzterDateiname[16] = "";
@@ -130,7 +131,8 @@ UiEvents ev = readUiEvents();
     // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
     // --------------------------------------------------------
     case STATE_MODUS_WAEHLEN:
-      int modus = Modus_Auswaehlen();
+      //int modus = Modus_Auswaehlen();
+      moduszahl = Modus_Auswaehlen();
       currentState = STATE_KABEL_EINSTECKEN;
       break;
 
@@ -138,12 +140,15 @@ UiEvents ev = readUiEvents();
     // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
     // --------------------------------------------------------
     case STATE_KABEL_EINSTECKEN:
-      int pinzahl = Pinzahl_Auswaehlen();
+      //int pinzahl = Pinzahl_Auswaehlen();
+      pinAnzahl = Pinzahl_Auswaehlen(); // wir haben die Pin-Anzahl global gespeichert, damit sie in anderen Zuständen verfügbar ist
       Kabel_Einstecken();
-      in_out.assign(pinzahl, std::vector<float>(pinzahl, 0.0f));
-      for (int i = pinzahl -1; i >= 1; --i) {
+      //in_out.assign(pinzahl, std::vector<float>(pinzahl, 0.0f));
+      in_out.assign(pinAnzahl, std::vector<float>(pinAnzahl, 0.0f));
+      //for (int i = pinzahl -1; i >= 1; --i) 
+      for (int i = pinAnzahl -1; i >= 1; --i){
         in_in.push_back(std::vector<float>(i, 0.0f)); // Jede Zeile bekommt genau 'i' Plätze
-        }
+      }
       currentState = STATE_TESTEN;
       break;
 
@@ -151,6 +156,10 @@ UiEvents ev = readUiEvents();
     // Zustand 3: Messung einmalig ausführen -> automatisch weiter
     // --------------------------------------------------------
     case STATE_TESTEN:
+      matrix_scanner(pinAnzahl,moduszahl);
+      // 
+      currentState = STATE_AUSGABE;
+
       break;
 
     // --------------------------------------------------------
