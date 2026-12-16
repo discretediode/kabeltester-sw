@@ -13,14 +13,15 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
     Encoder myEnc(PIN_CLK, PIN_DT);
     long oldPosition = 0;
     int mode;
+    int pin;
     lcd.init();
     lcd.backlight();
-    lcd.setCursor(0,0);
-    lcd.print("Ausgabe wählen:");
 
     while(1){
 
-        if(modus == 2){
+        if(modus == 3){
+            lcd.setCursor(0,0);
+            lcd.print("Ausgabe wählen:");
             while(digitalRead(PIN_SW) != LOW){
                 long newPosition = myEnc.read() / 4;
                 if(newPosition < oldPosition) mode = 1;
@@ -29,6 +30,81 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                 lcd.setCursor(0,1);
                 if(mode == 1) lcd.print("in_in zeigen");
                 if(mode == 2) lcd.print("in_out zeigen");
+            }
+        }
+        if(modus == 1 || mode == 1){
+            lcd.setCursor(0,0);
+            lcd.print("Pin auswählen:");
+            while(digitalRead(PIN_SW) != LOW){
+                long newPosition = myEnc.read() / 4;
+                if(newPosition != oldPosition) oldPosition = newPosition;
+                if(oldPosition < 1){
+                  oldPosition = anzahl -1;
+                  newPosition = anzahl -1;
+                }
+                if(oldPosition > anzahl -1){
+                  oldPosition = 1;
+                  newPosition = 1;
+                }
+                lcd.setCursor(0,1);
+                lcd.printf("\d", oldPosition);
+                pin = oldPosition;
+            }
+        }
+        if(modus == 2 || mode == 2){
+            lcd.setCursor(0,0);
+            lcd.print("Pin auswählen:");
+            while(digitalRead(PIN_SW) != LOW){
+                long newPosition = myEnc.read() / 4;
+                if(newPosition != oldPosition) oldPosition = newPosition;
+                if(oldPosition < 1){
+                  oldPosition = anzahl;
+                  newPosition = anzahl;
+                }
+                if(oldPosition > anzahl){
+                  oldPosition = 1;
+                  newPosition = 1;
+                }
+                lcd.setCursor(0,1);
+                lcd.printf("\d", oldPosition);
+                pin = oldPosition;
+            }
+        }
+        if(modus == 2 || mode == 2){
+            while(digitalRead(PIN_SW) != LOW){
+                lcd.setCursor(0,0);
+                lcd.print("Messergebnis:");
+                long newPosition = myEnc.read() / 4;
+                if(newPosition != oldPosition) oldPosition = newPosition;
+                if(oldPosition < 1){
+                  oldPosition = anzahl;
+                  newPosition = anzahl;
+                }
+                if(oldPosition > anzahl){
+                  oldPosition = 1;
+                  newPosition = 1;
+                }
+                lcd.setCursor(0,1);
+                lcd.printf("\d  \d Ohm", oldPosition, in_out[pin -1][oldPosition -1]);
+
+            }
+        }
+        if(modus == 1 || mode == 1){
+            while(digitalRead(PIN_SW) != LOW){
+                lcd.setCursor(0,0);
+                lcd.print("Messergebnis:");
+                long newPosition = myEnc.read() / 4;
+                if(newPosition != oldPosition) oldPosition = newPosition;
+                if(oldPosition = pin){
+                  oldPosition = anzahl - pin;
+                  newPosition = anzahl - pin;
+                }
+                if(oldPosition > anzahl - pin){
+                  oldPosition = pin +1;
+                  newPosition = pin +1;
+                }
+                lcd.setCursor(0,1);
+                lcd.printf("\d  \d Ohm", oldPosition, in_in[pin -1][oldPosition -1 - pin]);
             }
         }
     }
