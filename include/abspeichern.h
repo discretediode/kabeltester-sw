@@ -28,61 +28,40 @@ void parameterspeichern(int anzahl, int modus, const std::vector<std::vector<flo
 
     dataFile.print("Pin_In|Pin_In|Pin_Out|Widerstand in Ohm|Kategorie\n");
 
-    for(int r = 0; r < anzahl; r++){
+    if(modus == 2 || modus == 3){
+        for(int r = 0; r < anzahl; r++){
 
-        for(int c = 0; c < counter; c++){
+            for(int c = 0; c < counter; c++){
 
-            if(in_in[r][c] < 10){
-                dataFile.printf("%d|/|%d|%d|Leitend", r, c, in_out[r][c]);
-            } else if(10 < in_in[r][c] < 100){
-                dataFile.printf("%d|/|%d|%d|Widerstand", r, c, in_out[r][c]);
-            }else if(100 < in_in[r][c] < 10000){
-                dataFile.printf("%d|/|%d|%d|Kritisch", r, c, in_out[r][c]);
-            }else if(10000 < in_in[r][c]){
-                dataFile.printf("%d|/|%d|%d|Hochohmig", r, c, in_out[r][c]);
-            }else dataFile.printf("%d|/|%d|%d|/", r, c, in_out[r][c]);
-            
+                if(in_in[r][c] < 10){
+                    dataFile.printf("%d|/|%d|%d|Leitend", r +1, c +1, in_out[r][c]);
+                } else if(10 < in_in[r][c] < 100){
+                    dataFile.printf("%d|/|%d|%d|Widerstand", r +1, c +1, in_out[r][c]);
+                }else if(100 < in_in[r][c] < 10000){
+                    dataFile.printf("%d|/|%d|%d|Kritisch", r +1, c +1, in_out[r][c]);
+                }else if(10000 < in_in[r][c]){
+                    dataFile.printf("%d|/|%d|%d|Hochohmig", r +1, c +1, in_out[r][c]);
+                }else dataFile.printf("%d|/|%d|%d|/", r +1, c +1, in_out[r][c]);
+            }
         }
-        counter = counter -1;
     }
+    if(modus == 1 || modus == 3){
+        for(int r = 0; r < anzahl - 1; r++){
 
-    for(int r = 0; r < anzahl; r++){
+            for(int c = 0; c < counter; c++){
 
-        for(int c = 0; c < anzahl; c++){
-
-            if(in_in[r][c] < 10){
-                dataFile.printf("%d|%d|/|%d|Leitend", r, c, in_in[r][c]);
-            } else if(10 < in_in[r][c] < 100){
-                dataFile.printf("%d|%d|/|%d|Widerstand", r, c, in_in[r][c]);
-            }else if(100 < in_in[r][c] < 10000){
-                dataFile.printf("%d|%d|/|%d|Kritisch", r, c, in_in[r][c]);
-            }else if(10000 < in_in[r][c]){
-                dataFile.printf("%d|%d|/|%d|Hochohmig", r, c, in_in[r][c]);
-            }else dataFile.printf("%d|%d|/|%d|/", r, c, in_in[r][c]);
-            
+                if(in_in[r][c] < 10){
+                    dataFile.printf("%d|%d|/|%d|Leitend", r + 1, c + r + 1, in_in[r][c]);
+                } else if(10 < in_in[r][c] < 100){
+                    dataFile.printf("%d|%d|/|%d|Widerstand", r + 1, c + r + 1, in_in[r][c]);
+                }else if(100 < in_in[r][c] < 10000){
+                    dataFile.printf("%d|%d|/|%d|Kritisch", r + 1, c + r + 1, in_in[r][c]);
+                }else if(10000 < in_in[r][c]){
+                    dataFile.printf("%d|%d|/|%d|Hochohmig", r + 1, c + r + 1, in_in[r][c]);
+                }else dataFile.printf("%d|%d|/|%d|/", r + 1, c + r + 1, in_in[r][c]);
+            }
+            counter = counter -1;
         }
-
     }
-
-    for(int r = 0; r < anzahl; r++){
-
-        for(int c = 0; c < anzahl; c++){
-
-            if(in_in[r][c] < 10){
-                dataFile.printf("%d|%d|/|%d|Leitend", r, c, out_out[r][c]);
-            } else if(10 < in_in[r][c] < 100){
-                dataFile.printf("%d|%d|/|%d|Widerstand", r, c, out_out[r][c]);
-            }else if(100 < in_in[r][c] < 10000){
-                dataFile.printf("%d|%d|/|%d|Kritisch", r, c, out_out[r][c]);
-            }else if(10000 < in_in[r][c]){
-                dataFile.printf("%d|%d|/|%d|Hochohmig", r, c, out_out[r][c]);
-            }else dataFile.printf("%d|%d|/|%d|/", r, c, out_out[r][c]);
-            
-        }
-
-    }
-
-
     dataFile.close();
-
 }
