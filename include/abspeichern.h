@@ -33,13 +33,13 @@ void parameterspeichern(int anzahl, int modus, const std::vector<std::vector<flo
 
             for(int c = 0; c < counter; c++){
 
-                if(in_in[r][c] < 10){
+                if(in_in[r][c] < 1){
                     dataFile.printf("%d|/|%d|%d|Leitend", r +1, c +1, in_out[r][c]);
-                } else if(10 < in_in[r][c] < 100){
+                } else if(1 < in_in[r][c] < 1000){
                     dataFile.printf("%d|/|%d|%d|Widerstand", r +1, c +1, in_out[r][c]);
-                }else if(100 < in_in[r][c] < 10000){
+                }else if(1000 < in_in[r][c] < 100000){
                     dataFile.printf("%d|/|%d|%d|Kritisch", r +1, c +1, in_out[r][c]);
-                }else if(10000 < in_in[r][c]){
+                }else if(100000 < in_in[r][c]){
                     dataFile.printf("%d|/|%d|%d|Hochohmig", r +1, c +1, in_out[r][c]);
                 }else dataFile.printf("%d|/|%d|%d|/", r +1, c +1, in_out[r][c]);
             }
@@ -50,13 +50,13 @@ void parameterspeichern(int anzahl, int modus, const std::vector<std::vector<flo
 
             for(int c = 0; c < counter; c++){
 
-                if(in_in[r][c] < 10){
+                if(in_in[r][c] < 1){
                     dataFile.printf("%d|%d|/|%d|Leitend", r + 1, c + r + 1, in_in[r][c]);
-                } else if(10 < in_in[r][c] < 100){
+                } else if(1 < in_in[r][c] < 1000){
                     dataFile.printf("%d|%d|/|%d|Widerstand", r + 1, c + r + 1, in_in[r][c]);
-                }else if(100 < in_in[r][c] < 10000){
+                }else if(1000 < in_in[r][c] < 100000){
                     dataFile.printf("%d|%d|/|%d|Kritisch", r + 1, c + r + 1, in_in[r][c]);
-                }else if(10000 < in_in[r][c]){
+                }else if(100000 < in_in[r][c]){
                     dataFile.printf("%d|%d|/|%d|Hochohmig", r + 1, c + r + 1, in_in[r][c]);
                 }else dataFile.printf("%d|%d|/|%d|/", r + 1, c + r + 1, in_in[r][c]);
             }
