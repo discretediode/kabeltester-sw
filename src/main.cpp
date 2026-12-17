@@ -108,19 +108,7 @@ void uiShowTesten(MessModus aktuellerModus, uint8_t pins) {
 void setup() {  
   // put your setup code here, to run once:
   Serial.begin(115200);
-  int result = myFunction(3, 3);
-  int anzahl;
-  int modus;
-  std::vector<std::vector<int>> in_out(16, std::vector<int>(16));
-  std::vector<std::vector<int>> in_in;
-  std::vector<std::vector<int>> out_out;
-  
-  for (int i = 7; i >= 1; --i) {
-    in_in.push_back(std::vector<int>(i)); // Jede Zeile bekommt genau 'i' Plätze
-  }
-
-
-   
+  int result = myFunction(3, 3);   
 }
 
 void loop() {
@@ -201,6 +189,7 @@ UiEvents ev = readUiEvents();
       currentState = STATE_MODUS_WAEHLEN;
       break;
   }
+}
 }
 
 // put function definitions here:
