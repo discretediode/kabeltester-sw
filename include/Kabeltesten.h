@@ -40,9 +40,9 @@
 // put function declarations here:
 void Kabel_ini();
 uint8_t Kabel_def(uint8_t PinAnzahl);
-std::vector<std::vector<float>> Kabel_End2End(uint8_t PinAnzahl);
-std::vector<std::vector<float>> Kabel_SteckerL(uint8_t PinAnzahl);
-std::vector<std::vector<float>> Kabel_SteckerR(uint8_t PinAnzahl);
+void Kabel_End2End(uint8_t PinAnzahl);
+void Kabel_SteckerL(uint8_t PinAnzahl);
+void Kabel_SteckerR(uint8_t PinAnzahl);
 float Spannungsteiler(float U_mess);
 const char* Klassifizierung(float R_Kabel, uint8_t PinAnzahl);
 void matrix_scanner(uint8_t PinAnzahl, uint8_t choice);
@@ -86,11 +86,8 @@ uint8_t Kabel_def(uint8_t PinAnzahl){
 }
 
 //
-std::vector<std::vector<float>> Kabel_End2End(uint8_t PinAnzahl){
-
-  std::vector<std::vector<float>> in_out(PinAnzahl, std::vector<float>(PinAnzahl));
+void Kabel_End2End(uint8_t PinAnzahl){
   uint8_t M1 =Kabel_def(PinAnzahl);
-
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
     if(i<M1) {
       muxADC_L1.enable();
@@ -124,9 +121,7 @@ std::vector<std::vector<float>> Kabel_End2End(uint8_t PinAnzahl){
 
 
 }
-std::vector<std::vector<float>> Kabel_SteckerL(uint8_t PinAnzahl){
-
-std::vector<std::vector<float>> in_in(PinAnzahl, std::vector<float>(PinAnzahl));
+void Kabel_SteckerL(uint8_t PinAnzahl){
 uint8_t M1 = Kabel_def(PinAnzahl);
 
   for(uint8_t i=0; i<PinAnzahl ; i++) {    
@@ -160,7 +155,7 @@ uint8_t M1 = Kabel_def(PinAnzahl);
   }
 }
 
-std::vector<std::vector<float>>  Kabel_SteckerR(uint8_t PinAnzahl){
+void Kabel_SteckerR(uint8_t PinAnzahl){
   
 std::vector<std::vector<float>> out_out(PinAnzahl, std::vector<float>(PinAnzahl));
 uint8_t M1 = Kabel_def(PinAnzahl);
@@ -194,7 +189,6 @@ uint8_t M1 = Kabel_def(PinAnzahl);
       out_out[i][j-i] = Spannungsteiler(U_mess);      
     }
   }
-  return out_out;
 }
 
 float Spannungsteiler(float U_mess) 
@@ -238,13 +232,13 @@ void matrix_scanner(uint8_t PinAnzahl, uint8_t choice)
     case 2:
       // Implementierung für die zweite Option
       Kabel_SteckerL(PinAnzahl);
-      Kabel_SteckerR(PinAnzahl);
+      //Kabel_SteckerR(PinAnzahl);
       break;
     case 3:
       // Implementierung für die dritte Option
       Kabel_End2End(PinAnzahl);
       Kabel_SteckerL(PinAnzahl);
-      Kabel_SteckerR(PinAnzahl);
+     // Kabel_SteckerR(PinAnzahl);
       break;
     default:
       // Standardaktion oder Fehlerbehandlung

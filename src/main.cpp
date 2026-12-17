@@ -146,9 +146,7 @@ UiEvents ev = readUiEvents();
     // --------------------------------------------------------
     case STATE_TESTEN:
       matrix_scanner(pinAnzahl,moduszahl);
-      // 
       currentState = STATE_AUSGABE;
-
       break;
 
     // --------------------------------------------------------
