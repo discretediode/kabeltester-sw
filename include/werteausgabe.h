@@ -14,6 +14,9 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
     constexpr uint8_t LED_Y = 33;
     constexpr uint8_t LED_R = 27;
     LiquidCrystal_I2C lcd(0x27,16,2);
+    pinMode(LED_G, OUTPUT);
+    pinMode(LED_Y, OUTPUT);
+    pinMode(LED_R, OUTPUT);
 
     Encoder myEnc(PIN_CLK, PIN_DT);
     long oldPosition = 0;
