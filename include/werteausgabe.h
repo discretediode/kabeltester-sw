@@ -10,13 +10,11 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
     constexpr uint8_t PIN_DT = 39;
     constexpr uint8_t PIN_SW  = 35;
     constexpr uint8_t PIN_SW2 = 36;
-    constexpr uint8_t LED_G = 32;
-    constexpr uint8_t LED_Y = 33;
-    constexpr uint8_t LED_R = 27;
+    constexpr uint8_t LED_G = 27;
+
     LiquidCrystal_I2C lcd(0x27,16,2);
     pinMode(LED_G, OUTPUT);
-    pinMode(LED_Y, OUTPUT);
-    pinMode(LED_R, OUTPUT);
+
 
     Encoder myEnc(PIN_CLK, PIN_DT);
     long oldPosition = 0;
@@ -28,8 +26,6 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
     while(digitalRead(PIN_SW2) != LOW){
 
       digitalWrite(LED_G, LOW);
-      digitalWrite(LED_Y, LOW);
-      digitalWrite(LED_R, LOW);
 
         if(modus == 3){
             lcd.setCursor(0,0);
@@ -99,9 +95,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                 lcd.setCursor(0,1);
                 lcd.printf("%ld  %ld Ohm", oldPosition, in_out[pin -1][oldPosition -1]);
                 if(in_out[pin -1][oldPosition -1] < 1) digitalWrite(LED_G, HIGH);
-                if(1 < in_out[pin -1][oldPosition -1] < 100000) digitalWrite(LED_Y, HIGH);
-                if(in_out[pin -1][oldPosition -1] > 100000) digitalWrite(LED_R, HIGH);
-
+                
             }
         }
         if(modus == 1 || mode == 1){
@@ -121,8 +115,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                 lcd.setCursor(0,1);
                 lcd.printf("%ld  %ld Ohm", oldPosition, in_in[pin -1][oldPosition -1 - pin]);
                 if(in_in[pin-1][oldPosition-1-pin] < 1) digitalWrite(LED_G, HIGH);
-                if(1 < in_in[pin-1][oldPosition-1-pin] < 100000) digitalWrite(LED_Y, HIGH);
-                if(in_in[pin-1][oldPosition-1-pin] > 100000) digitalWrite(LED_R, HIGH);
+                
             }
         }
     }
