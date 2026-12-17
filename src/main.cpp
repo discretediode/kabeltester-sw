@@ -153,6 +153,12 @@ UiEvents ev = readUiEvents();
     // --------------------------------------------------------
     case STATE_AUSGABE:
       WerteAusgeben(moduszahl, pinAnzahl, in_out, in_in);
+      constexpr uint8_t LED_G = 32;
+      constexpr uint8_t LED_Y = 33;
+      constexpr uint8_t LED_R = 27;
+      digitalWrite(LED_G, LOW);
+      digitalWrite(LED_Y, LOW);
+      digitalWrite(LED_R, LOW);
       currentState = STATE_SPEICHERN;
       break;
 
