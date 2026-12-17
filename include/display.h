@@ -32,7 +32,7 @@ int Pinzahl_Auswaehlen(){
             newPosition = 1;
         }
         lcd.setCursor(0,1);
-        lcd.printf("\d", oldPosition);
+        lcd.printf("%ld", oldPosition);
     }
     return oldPosition;
 }

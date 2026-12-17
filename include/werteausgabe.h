@@ -49,7 +49,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                   newPosition = 1;
                 }
                 lcd.setCursor(0,1);
-                lcd.printf("\d", oldPosition);
+                lcd.printf("%ld", oldPosition);
                 pin = oldPosition;
             }
         }
@@ -68,7 +68,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                   newPosition = 1;
                 }
                 lcd.setCursor(0,1);
-                lcd.printf("\d", oldPosition);
+                lcd.printf("%ld", oldPosition);
                 pin = oldPosition;
             }
         }
@@ -87,7 +87,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                   newPosition = 1;
                 }
                 lcd.setCursor(0,1);
-                lcd.printf("\d  \d Ohm", oldPosition, in_out[pin -1][oldPosition -1]);
+                lcd.printf("%ld  %ld Ohm", oldPosition, in_out[pin -1][oldPosition -1]);
 
             }
         }
@@ -106,7 +106,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                   newPosition = pin +1;
                 }
                 lcd.setCursor(0,1);
-                lcd.printf("\d  \d Ohm", oldPosition, in_in[pin -1][oldPosition -1 - pin]);
+                lcd.printf("%ld  %ld Ohm", oldPosition, in_in[pin -1][oldPosition -1 - pin]);
             }
         }
     }

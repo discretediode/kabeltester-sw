@@ -6,7 +6,6 @@
 #include <vector>
 #include "display.h"
 #include "werteausgabe.h"
-#pragma once
 
 // enums and structs
 enum State{
