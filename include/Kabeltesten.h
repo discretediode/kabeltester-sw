@@ -33,7 +33,8 @@
 
 
 // Bekannter Widerstand und Versorgungsspannung für Spannungsteiler definieren
-#define R_KNOWN 10000.0  // 10k Ohm
+#define R_KNOWN_L 1002.0  // 10k Ohm
+#define R_KNOWN_R 1004.2  // 10k Ohm
 #define V_SUPPLY 3.3     // Versorgungsspannung in Volt
 
 
@@ -43,7 +44,7 @@ uint8_t Kabel_def(uint8_t PinAnzahl);
 void Kabel_End2End(uint8_t PinAnzahl);
 void Kabel_SteckerL(uint8_t PinAnzahl);
 void Kabel_SteckerR(uint8_t PinAnzahl);
-float Spannungsteiler(float U_mess);
+float Spannungsteiler(float U_mess, float R );
 const char* Klassifizierung(float R_Kabel, uint8_t PinAnzahl);
 void matrix_scanner(uint8_t PinAnzahl, uint8_t choice);
 
@@ -112,8 +113,8 @@ void Kabel_End2End(uint8_t PinAnzahl){
       } 
       //ADC messen Rechnen Klassifizieren 
       delay(1);
-      float U_mess  = adc.readVolt(CH_A0);
-      in_out[i][j] = Spannungsteiler(U_mess);
+      float U_mess  = adc.readVolt(CH_A1);
+      in_out[i][j] = Spannungsteiler(U_mess, R_KNOWN_R);
       
 
     }
@@ -149,7 +150,7 @@ uint8_t M1 = Kabel_def(PinAnzahl);
       //ADC messen Rechnen Klassifizieren 
       delay(1);
       float U_mess  = adc.readVolt(CH_A0);
-      in_in[i][j-i] = Spannungsteiler(U_mess);
+      in_in[i][j-i] = Spannungsteiler(U_mess, R_KNOWN_L);
        
     }
   }
@@ -185,15 +186,15 @@ uint8_t M1 = Kabel_def(PinAnzahl);
       } 
       //ADC messen Rechnen Klassifizieren 
       delay(1);
-      float U_mess  = adc.readVolt(CH_A0);
-      out_out[i][j-i] = Spannungsteiler(U_mess);      
+      float U_mess  = adc.readVolt(CH_A1);
+      out_out[i][j-i] = Spannungsteiler(U_mess,R_KNOWN_R);      
     }
   }
 }
 
-float Spannungsteiler(float U_mess) 
+float Spannungsteiler(float U_mess, float R) 
 {
-  float I_bekannt = U_mess / R_KNOWN; // Strom durch den bekannten Widerstand berechnen
+  float I_bekannt = U_mess / R; // Strom durch den bekannten Widerstand berechnen
   float R_Kabel = (V_SUPPLY - U_mess) / I_bekannt; // Widerstand des Kabels berechnen
   return R_Kabel;
 }
