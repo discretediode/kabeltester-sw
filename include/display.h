@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Encoder.h>
 #include <LiquidCrystal_I2C.h>
+#pragma once
 
 int Pinzahl_Auswaehlen(){
 

@@ -2,6 +2,7 @@
 #include <Encoder.h>
 #include <LiquidCrystal_I2C.h>
 #include <vector>
+#pragma once
 
 void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>& in_out, const std::vector<std::vector<float>>& in_in){
 

@@ -4,9 +4,12 @@
 #include<iostream>
 #include<string.h>
 #include<vector>
+#pragma once
 
+extern std::vector<std::vector<float>> in_out;
+extern std::vector<std::vector<float>> in_in;
 
-void parameterspeichern(int anzahl, int modus, const std::vector<std::vector<float>>& in_out, const std::vector<std::vector<float>>& in_in) {
+void parameterspeichern(int anzahl, int modus, std::vector<std::vector<float>>& in_out, std::vector<std::vector<float>>& in_in) {
 
     const int chipSelect = 5;
     SD.begin(chipSelect);

@@ -3,6 +3,7 @@
 #include "ADC.h"
 #include <vector>
 #include "abspeichern.h"
+#pragma once
 
 //MUX enable Pins
 #define ADC_L1_E 32
@@ -64,6 +65,10 @@ MUX muxADC_R2(ADC_S0, ADC_S1, ADC_S2, ADC_S3, ADC_R2_E);
 
 // ADC definieren
 ADC adc(0x48);
+
+// speicher Vectoren definieren 
+extern std::vector<std::vector<float>> in_out;
+extern std::vector<std::vector<float>> in_in;
 
 
 // MUX auf ausgangsstellung setzen
