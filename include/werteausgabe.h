@@ -6,10 +6,10 @@
 
 void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>& in_out, const std::vector<std::vector<float>>& in_in){
 
-    constexpr uint8_t PIN_CLK = 36;
+    constexpr uint8_t PIN_CLK = 34;
     constexpr uint8_t PIN_DT = 39;
-    constexpr uint8_t PIN_SW  = 34;
-    constexpr uint8_t PIN_SW2 = 35;
+    constexpr uint8_t PIN_SW  = 35;
+    constexpr uint8_t PIN_SW2 = 36;
     constexpr uint8_t LED_G = 32;
     constexpr uint8_t LED_Y = 33;
     constexpr uint8_t LED_R = 27;
