@@ -120,6 +120,8 @@ lcd.clear();
 constexpr uint8_t PIN_CLK = 36;
 constexpr uint8_t PIN_DT = 39;
 constexpr uint8_t PIN_SW  = 34;
+constexpr uint8_t LED = 27;
+pinMode(LED, OUTPUT);
 long oldPosition;
 int antwort;
 long newPosition;
@@ -133,6 +135,7 @@ Encoder myEnc(PIN_CLK, PIN_DT);
       //int modus = Modus_Auswaehlen();
       moduszahl = Modus_Auswaehlen();
       currentState = STATE_KABEL_EINSTECKEN;
+      digitalWrite(LED, HIGH);
       break;
     }
 
@@ -146,6 +149,7 @@ Encoder myEnc(PIN_CLK, PIN_DT);
       //in_out.assign(pinzahl, std::vector<float>(pinzahl, 0.0f));
       in_out.assign(pinAnzahl, std::vector<float>(pinAnzahl, 0.0f));
       //for (int i = pinzahl -1; i >= 1; --i) 
+      in_in.clear();
       for (int i = pinAnzahl -1; i >= 1; --i){
         in_in.push_back(std::vector<float>(i, 0.0f)); // Jede Zeile bekommt genau 'i' Plätze
       }
@@ -190,14 +194,15 @@ Encoder myEnc(PIN_CLK, PIN_DT);
         if(newPosition > oldPosition) antwort = 1;
         if(newPosition != oldPosition) oldPosition = newPosition;
         if(antwort == 0) lcd.print("Nein");
-        if(antwort == 1) lcd.print("Ja");
-        
-        if(antwort == 1)parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
+        if(antwort == 1) lcd.print("Ja ");
       }
+      if(antwort == 1)parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
       currentState = STATE_MODUS_WAEHLEN;
       break;
     }
 }
+delay (1000);
+digitalWrite(LED, LOW);
 }
 
 // put function definitions here:

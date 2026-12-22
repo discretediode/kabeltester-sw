@@ -15,7 +15,7 @@ int Pinzahl_Auswaehlen(){
     lcd.init();
     lcd.backlight();
     lcd.setCursor(0,0);
-    lcd.print("Pinzahl wählen:");
+    lcd.print("Pinzahl wählen:    ");
 
     while (digitalRead(PIN_SW) != LOW){
 
@@ -32,7 +32,7 @@ int Pinzahl_Auswaehlen(){
             newPosition = 1;
         }
         lcd.setCursor(0,1);
-        lcd.printf("%ld", oldPosition);
+        lcd.printf("%ld     ", oldPosition);
     }
     return oldPosition;
 }
@@ -49,7 +49,7 @@ int Modus_Auswaehlen(){
     lcd.init();
     lcd.backlight();
     lcd.setCursor(0,0);
-    lcd.print("Modus wählen:");
+    lcd.print("Modus wählen:      ");
 
     while (digitalRead(PIN_SW) != LOW){
 
@@ -68,13 +68,13 @@ int Modus_Auswaehlen(){
         lcd.setCursor(0,1);
         switch(oldPosition){
             case 1:
-                lcd.print("in_in");
+                lcd.print("in_in   ");
                 break;
             case 2:
-                lcd.print("in_out");
+                lcd.print("in_out   ");
                 break;
             case 3:
-                lcd.print("beides");
+                lcd.print("beides    ");
                 break;
         }
     }
@@ -90,16 +90,16 @@ LiquidCrystal_I2C lcd(0x27,16,2);
 lcd.init();
 lcd.backlight();
 lcd.setCursor(0,0);
-lcd.print("Kabel einstecken");
+lcd.print("Kabel einstecken    ");
 lcd.setCursor(0,1);
-lcd.print("und bestätigen");
+lcd.print("und bestätigen      ");
 
 while(digitalRead(PIN_SW) != LOW){
     lcd.init();
     lcd.backlight();
     lcd.setCursor(0,0);
-    lcd.print("Kabel einstecken");
+    lcd.print("Kabel einstecken     ");
     lcd.setCursor(0,1);
-    lcd.print("und bestätigen");
+    lcd.print("und bestätigen       ");
     }
 }

@@ -36,13 +36,13 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
                 if(newPosition > oldPosition) mode = 2;
                 if(newPosition != oldPosition)oldPosition = newPosition;
                 lcd.setCursor(0,1);
-                if(mode == 1) lcd.print("in_in zeigen");
+                if(mode == 1) lcd.print("in_in zeigen ");
                 if(mode == 2) lcd.print("in_out zeigen");
             }
         }
         if(modus == 1 || mode == 1){
             lcd.setCursor(0,0);
-            lcd.print("Pin auswählen:");
+            lcd.print("Pin auswählen:    ");
             while(digitalRead(PIN_SW) != LOW){
                 long newPosition = myEnc.read() / 4;
                 if(newPosition != oldPosition) oldPosition = newPosition;
@@ -61,7 +61,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
         }
         if(modus == 2 || mode == 2){
             lcd.setCursor(0,0);
-            lcd.print("Pin auswählen:");
+            lcd.print("Pin auswählen:    ");
             while(digitalRead(PIN_SW) != LOW){
                 long newPosition = myEnc.read() / 4;
                 if(newPosition != oldPosition) oldPosition = newPosition;
@@ -81,7 +81,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
         if(modus == 2 || mode == 2){
             while(digitalRead(PIN_SW) != LOW){
                 lcd.setCursor(0,0);
-                lcd.print("Messergebnis:");
+                lcd.print("Messergebnis:     ");
                 long newPosition = myEnc.read() / 4;
                 if(newPosition != oldPosition) oldPosition = newPosition;
                 if(oldPosition < 1){
@@ -101,7 +101,7 @@ void WerteAusgeben(int modus, int anzahl, const std::vector<std::vector<float>>&
         if(modus == 1 || mode == 1){
             while(digitalRead(PIN_SW) != LOW){
                 lcd.setCursor(0,0);
-                lcd.print("Messergebnis:");
+                lcd.print("Messergebnis:    ");
                 long newPosition = myEnc.read() / 4;
                 if(newPosition != oldPosition) oldPosition = newPosition;
                 if(oldPosition = pin){
