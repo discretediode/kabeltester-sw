@@ -133,9 +133,9 @@ Encoder myEnc(PIN_CLK, PIN_DT);
     // --------------------------------------------------------
     case STATE_MODUS_WAEHLEN:{
       //int modus = Modus_Auswaehlen();
+      digitalWrite(LED, HIGH);
       moduszahl = Modus_Auswaehlen();
       currentState = STATE_KABEL_EINSTECKEN;
-      digitalWrite(LED, HIGH);
       break;
     }
 
