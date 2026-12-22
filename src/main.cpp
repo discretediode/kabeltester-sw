@@ -6,6 +6,7 @@
 #include <vector>
 #include "display.h"
 #include "werteausgabe.h"
+#include <LiquidCrystal_I2C.h>
 
 // enums and structs
 enum State{
@@ -28,7 +29,7 @@ struct UiEvents {
 };
 
 constexpr uint8_t MIN_PINS       = 1;
-constexpr uint8_t MAX_PINS       = 25;
+constexpr uint8_t MAX_PINS       = 32;
 constexpr int     DISPLAY_ZEILEN = 2; // Anzahl gleichzeitig sichtbarer Zeilen auf dem Display
 std::vector<std::vector<float>> in_out;
 std::vector<std::vector<float>> in_in;
@@ -113,6 +114,9 @@ void setup() {
 void loop() {
   // put your main code here, to run repeatedly:z
 UiEvents ev = readUiEvents();
+LiquidCrystal_I2C lcd(0x27,16,2);
+lcd.init();
+lcd.clear();
   switch (currentState) {
 
     // --------------------------------------------------------

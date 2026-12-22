@@ -24,10 +24,10 @@ int Pinzahl_Auswaehlen(){
             oldPosition = newPosition;
         }
         if(oldPosition < 1){
-            oldPosition = 25;
-            newPosition = 25;
+            oldPosition = 32;
+            newPosition = 32;
         }
-        if(oldPosition > 25){
+        if(oldPosition > 32){
             oldPosition = 1;
             newPosition = 1;
         }
