@@ -8,15 +8,15 @@
 #define OS_START_SINGLE     0x8000  // Startet eine Einzelmessung
 #define OS_NOT_BUSY         0x8000  // Bit ist 1, wenn Messung fertig ist
 #define MODE_SINGLE         0x0100  // Stromsparender Einzelmess-Modus
-#define DATARATE_128SPS     0x0080  // Standard-Geschwindigkeit (128 Messungen/Sek.)
 #define COMP_OFF            0x0003  // Komparator standardmäßig deaktivieren
 
 ADC::ADC(uint8_t address, TwoWire *wire) {
-    _address = address;
-    _wire    = wire;
-    _gain    = GAIN_4_096V; // Ideal für 0 - 3.3V am ESP32
-    _alrtPin = -1;
-    _error   = ADC_OK;
+    _address  = address;
+    _wire     = wire;
+    _gain     = GAIN_4_096V; // Ideal für 0 - 3.3V am ESP32
+    _dataRate = RATE_475SPS; // Schneller Scan (~2.1 ms pro Messung) bei geringem Rauschen
+    _alrtPin  = -1;
+    _error    = ADC_OK;
 }
 
 bool ADC::begin(int sdaPin, int sclPin, int alrtPin) {
@@ -28,7 +28,9 @@ bool ADC::begin(int sdaPin, int sclPin, int alrtPin) {
         pinMode(_alrtPin, INPUT_PULLUP);
     }
 
-    _wire->begin(sdaPin, sclPin);
+    if (!isConnected()) {
+        _wire->begin(sdaPin, sclPin);
+    }
     return isConnected();
 }
 
@@ -41,24 +43,54 @@ void ADC::setGain(ADCGain gain) {
     _gain = gain;
 }
 
-int16_t ADC::readRaw(ADCChannel channel) {
-    if (channel > 3) return 0;
+void ADC::setDataRate(ADCDataRate rate) {
+    _dataRate = rate;
+}
+
+int16_t ADC::_readRawOnce(ADCChannel channel) {
+    _error = ADC_OK;
+
+    // Sicherstellen, dass keine vorherige Wandlung mehr aktiv ist
+    uint32_t readyStart = millis();
+    while ((_readRegister(REG_CONFIG) & OS_NOT_BUSY) == 0) {
+        if (_error != ADC_OK) {
+            return 0;
+        }
+        if ((millis() - readyStart) > 20) {
+            _error = ADC_ERROR_TIMEOUT;
+            return 0;
+        }
+        yield();
+    }
 
     // Konfiguration zusammenbauen (wie in ADS1X15::_requestADC)
     uint16_t config = OS_START_SINGLE
                     | ((4 + channel) << 12) // Kanal A0..A3 auswählen
                     | _gain
                     | MODE_SINGLE
-                    | DATARATE_128SPS
+                    | _dataRate
                     | COMP_OFF;
 
     if (!_writeRegister(REG_CONFIG, config)) {
         return 0;
     }
 
-    // Auf Messergebnis warten mit Timeout (18 ms bei 128 SPS) und yield() für den ESP32
+    // Deterministisch auf Abschluss der Wandlung warten: verhindert Race-Condition
+    // mit dem OS-Bit beim Aufwachen aus dem Single-Shot Power-Down-Modus.
+    uint32_t waitUs = _getConversionDelayUs();
+    if (waitUs >= 2000) {
+        delay(waitUs / 1000);
+        delayMicroseconds(waitUs % 1000);
+    } else {
+        delayMicroseconds(waitUs);
+    }
+
+    // Auf Messergebnis warten mit Timeout und yield() für den ESP32
     uint32_t start = millis();
     while ((_readRegister(REG_CONFIG) & OS_NOT_BUSY) == 0) {
+        if (_error != ADC_OK) {
+            return 0;
+        }
         if ((millis() - start) > 30) {
             _error = ADC_ERROR_TIMEOUT;
             return 0;
@@ -70,8 +102,23 @@ int16_t ADC::readRaw(ADCChannel channel) {
     return (int16_t)_readRegister(REG_CONVERT);
 }
 
+int16_t ADC::readRaw(ADCChannel channel) {
+    if (channel > 3) return 0;
+
+    // Bei sporadischem I2C-/Timeout-Fehler bis zu 3x wiederholen
+    for (uint8_t attempt = 0; attempt < 3; attempt++) {
+        int16_t val = _readRawOnce(channel);
+        if (_error == ADC_OK) {
+            return val;
+        }
+        delay(1);
+    }
+    return 0;
+}
+
 float ADC::rawToVolt(int16_t rawValue) {
-    if (rawValue == 0) return 0.0f;
+    // Single-Ended-Messwerte gegen GND können physikalisch nicht negativ sein
+    if (rawValue <= 0) return 0.0f;
 
     // Schnelle Multiplikation statt langsamer Division (aus ADS1X15::toVoltage)
     // 3.0518509475997E-5 entspricht (1.0 / 32767.0)
@@ -103,6 +150,20 @@ float ADC::_getMaxVoltage() {
         case GAIN_0_512V: return 0.512f;
         case GAIN_0_256V: return 0.256f;
         default:          return 4.096f;
+    }
+}
+
+uint32_t ADC::_getConversionDelayUs() {
+    switch (_dataRate) {
+        case RATE_8SPS:   return 126000;
+        case RATE_16SPS:  return 63500;
+        case RATE_32SPS:  return 32000;
+        case RATE_64SPS:  return 16200;
+        case RATE_128SPS: return 8300;
+        case RATE_250SPS: return 4300;
+        case RATE_475SPS: return 2400;
+        case RATE_860SPS: return 1400;
+        default:          return 2400;
     }
 }
 

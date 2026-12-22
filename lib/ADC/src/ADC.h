@@ -26,6 +26,18 @@ enum ADCGain : uint16_t {
     GAIN_0_256V = 0x0A00  // ±0.256V
 };
 
+// Datenraten (Samples pro Sekunde)
+enum ADCDataRate : uint16_t {
+    RATE_8SPS   = 0x0000,
+    RATE_16SPS  = 0x0020,
+    RATE_32SPS  = 0x0040,
+    RATE_64SPS  = 0x0060,
+    RATE_128SPS = 0x0080,
+    RATE_250SPS = 0x00A0,
+    RATE_475SPS = 0x00C0, // Standard: ~2.1 ms pro Wandlung
+    RATE_860SPS = 0x00E0
+};
+
 class ADC {
 public:
     // Standardadresse laut Datenblatt ist 0x48 (ADDR an GND)
@@ -39,6 +51,9 @@ public:
 
     // Setzt den Messbereich
     void setGain(ADCGain gain);
+
+    // Setzt die Abtastrate
+    void setDataRate(ADCDataRate rate);
 
     // Liest den 16-Bit Rohwert eines Kanals (CH_A0 bis CH_A3)
     int16_t readRaw(ADCChannel channel);
@@ -58,11 +73,14 @@ public:
 private:
     uint8_t  _address;
     TwoWire* _wire;
-    ADCGain  _gain;
-    int      _alrtPin;
-    int8_t   _error;
+    ADCGain     _gain;
+    ADCDataRate _dataRate;
+    int         _alrtPin;
+    int8_t      _error;
 
     float    _getMaxVoltage();
+    uint32_t _getConversionDelayUs();
+    int16_t  _readRawOnce(ADCChannel channel);
     bool     _writeRegister(uint8_t reg, uint16_t value);
     uint16_t _readRegister(uint8_t reg);
 };

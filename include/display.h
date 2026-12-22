@@ -1,105 +1,27 @@
-#include <Arduino.h>
-#include <Encoder.h>
-#include <LiquidCrystal_I2C.h>
 #pragma once
 
-int Pinzahl_Auswaehlen(){
+#include <Arduino.h>
+#include <stddef.h>
 
-    constexpr uint8_t PIN_CLK = 34;
-    constexpr uint8_t PIN_DT = 39;
-    constexpr uint8_t PIN_SW  = 35;
-    LiquidCrystal_I2C lcd(0x27,16,2);
+enum UiButton : uint8_t {
+  UI_BTN_NONE = 0,
+  UI_BTN_ENC  = 1,
+  UI_BTN_EXT  = 2
+};
 
-    Encoder myEnc(PIN_CLK, PIN_DT);
-    long oldPosition = 0;
-    lcd.init();
-    lcd.backlight();
-    lcd.setCursor(0,0);
-    lcd.print("Pinzahl wählen:    ");
+// Persistente Initialisierung & Hilfsfunktionen (nur einmal in setup() initialisieren!)
+void ui_init();
+void ui_printLine(uint8_t row, const char* text);
+void ui_print2(const char* line0, const char* line1);
+void ui_resetEncoder();
+int  ui_readEncoderDelta();
+void ui_waitButtonsReleased();
+UiButton ui_pollButtonClick();
+void ui_formatResistance(float rOhm, char* buf, size_t bufSize);
+void ui_setLed(bool on);
 
-    while (digitalRead(PIN_SW) != LOW){
-
-        long newPosition = myEnc.read() / 4;
-        if(newPosition != oldPosition){
-            oldPosition = newPosition;
-        }
-        if(oldPosition < 1){
-            oldPosition = 32;
-            newPosition = 32;
-        }
-        if(oldPosition > 32){
-            oldPosition = 1;
-            newPosition = 1;
-        }
-        lcd.setCursor(0,1);
-        lcd.printf("%ld     ", oldPosition);
-    }
-    return oldPosition;
-}
-
-int Modus_Auswaehlen(){
-
-    constexpr uint8_t PIN_CLK = 34;
-    constexpr uint8_t PIN_DT = 39;
-    constexpr uint8_t PIN_SW  = 35;
-    LiquidCrystal_I2C lcd(0x27,16,2);
-
-    Encoder myEnc(PIN_CLK, PIN_DT);
-    long oldPosition = 0;
-    lcd.init();
-    lcd.backlight();
-    lcd.setCursor(0,0);
-    lcd.print("Modus wählen:      ");
-
-    while (digitalRead(PIN_SW) != LOW){
-
-        long newPosition = myEnc.read() / 4;
-        if(newPosition != oldPosition){
-            oldPosition = newPosition;
-        }
-        if(oldPosition < 1){
-            oldPosition = 3;
-            newPosition = 3;
-        }
-        if(oldPosition > 3){
-            oldPosition = 1;
-            newPosition = 1;
-        }
-        lcd.setCursor(0,1);
-        switch(oldPosition){
-            case 1:
-                lcd.print("in_in   ");
-                break;
-            case 2:
-                lcd.print("in_out   ");
-                break;
-            case 3:
-                lcd.print("beides    ");
-                break;
-        }
-    }
-    return oldPosition;
-
-}
-
-void Kabel_Einstecken(){
-
-constexpr uint8_t PIN_SW  = 35;
-LiquidCrystal_I2C lcd(0x27,16,2);
-
-lcd.init();
-lcd.backlight();
-lcd.setCursor(0,0);
-lcd.print("Kabel einstecken    ");
-lcd.setCursor(0,1);
-lcd.print("und bestätigen      ");
-
-while(digitalRead(PIN_SW) != LOW){
-    lcd.init();
-    lcd.backlight();
-    lcd.setCursor(0,0);
-    lcd.print("Kabel einstecken     ");
-    lcd.setCursor(0,1);
-    lcd.print("und bestätigen       ");
-    }
-}
+// Menue-Bildschirme
+int  Modus_Auswaehlen(int startModus = 2);
+int  Pinzahl_Auswaehlen(int modus, int startPins = 8);
+void Kabel_Einstecken();
+bool Speichern_Abfragen();
