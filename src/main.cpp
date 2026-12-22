@@ -184,7 +184,7 @@ Encoder myEnc(PIN_CLK, PIN_DT);
       oldPosition = 0;
       lcd.backlight();
       lcd.setCursor(0,0);
-      lcd.print("Speichern?");
+      lcd.print("Speichern?   ");
       antwort = 1; 
 
       while (digitalRead(PIN_SW) != LOW){
@@ -193,8 +193,8 @@ Encoder myEnc(PIN_CLK, PIN_DT);
         if(newPosition < oldPosition) antwort = 0;
         if(newPosition > oldPosition) antwort = 1;
         if(newPosition != oldPosition) oldPosition = newPosition;
-        if(antwort == 0) lcd.print("Nein");
-        if(antwort == 1) lcd.print("Ja ");
+        if(antwort == 0) lcd.print("Nein     ");
+        if(antwort == 1) lcd.print("Ja       ");
       }
       if(antwort == 1)parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
       currentState = STATE_MODUS_WAEHLEN;
