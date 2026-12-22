@@ -123,21 +123,23 @@ constexpr uint8_t PIN_SW  = 34;
 long oldPosition;
 int antwort;
 long newPosition;
+Encoder myEnc(PIN_CLK, PIN_DT);
   switch (currentState) {
 
     // --------------------------------------------------------
     // Zustand 1: Modus wählen (End-to-End / Steckerseitig L+R)
     // --------------------------------------------------------
-    case STATE_MODUS_WAEHLEN:
+    case STATE_MODUS_WAEHLEN:{
       //int modus = Modus_Auswaehlen();
       moduszahl = Modus_Auswaehlen();
       currentState = STATE_KABEL_EINSTECKEN;
       break;
+    }
 
     // --------------------------------------------------------
     // Zustand 2: Kabel einstecken & Pin-Anzahl (1..32) wählen
     // --------------------------------------------------------
-    case STATE_KABEL_EINSTECKEN:
+    case STATE_KABEL_EINSTECKEN:{
       //int pinzahl = Pinzahl_Auswaehlen();
       pinAnzahl = Pinzahl_Auswaehlen(); // wir haben die Pin-Anzahl global gespeichert, damit sie in anderen Zuständen verfügbar ist
       Kabel_Einstecken();
@@ -149,32 +151,33 @@ long newPosition;
       }
       currentState = STATE_TESTEN;
       break;
+    }
 
     // --------------------------------------------------------
     // Zustand 3: Messung einmalig ausführen -> automatisch weiter
     // --------------------------------------------------------
-    case STATE_TESTEN:
+    case STATE_TESTEN:{
       matrix_scanner(pinAnzahl,moduszahl);
       currentState = STATE_AUSGABE;
       break;
+    }
 
     // --------------------------------------------------------
     // Zustand 4: Messdaten anzeigen & mit Encoder scrollen
     // --------------------------------------------------------
-    case STATE_AUSGABE:
+    case STATE_AUSGABE:{
       WerteAusgeben(moduszahl, pinAnzahl, in_out, in_in);
       constexpr uint8_t LED_G = 27;
       digitalWrite(LED_G, LOW);
       currentState = STATE_SPEICHERN;
       break;
+    }
 
     // --------------------------------------------------------
     // Zustand 5: Einmalig auf SD speichern -> warten auf Button
     // --------------------------------------------------------
-    case STATE_SPEICHERN:
-      Encoder myEnc(PIN_CLK, PIN_DT);
+    case STATE_SPEICHERN:{
       oldPosition = 0;
-      lcd.init();
       lcd.backlight();
       lcd.setCursor(0,0);
       lcd.print("Speichern?");
@@ -189,10 +192,11 @@ long newPosition;
         if(antwort == 0) lcd.print("Nein");
         if(antwort == 1) lcd.print("Ja");
         
-      if(antwort == 1)parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
+        if(antwort == 1)parameterspeichern(pinAnzahl, moduszahl, in_out, in_in);
+      }
       currentState = STATE_MODUS_WAEHLEN;
       break;
-  }
+    }
 }
 }
 
